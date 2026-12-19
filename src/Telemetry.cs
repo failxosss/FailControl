@@ -77,7 +77,7 @@ internal sealed class Telemetry : IDisposable
             previousNetwork=(received,sent,now);
         }catch{}
         try{s.Apps.AddRange(ReadProcesses());}catch{}
-        return s;
+        s.Time=DateTime.Now;return s;
     }
 
     private void ReadHardware(Snapshot s)
@@ -156,7 +156,7 @@ internal sealed class Telemetry : IDisposable
             }
         }
         processPrevious.Clear();foreach(var kv in next)processPrevious[kv.Key]=kv.Value;
-        return rows.OrderByDescending(x=>x.Cpu??0).ThenByDescending(x=>x.MemoryMB).Take(20).ToList();
+        return rows.OrderByDescending(x=>x.Cpu??0).ThenByDescending(x=>x.MemoryMB).Take(250).ToList();
     }
 
     internal static List<Dictionary<string,object?>> Query(string scope,string query)

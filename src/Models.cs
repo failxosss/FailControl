@@ -12,7 +12,7 @@ internal record InventoryResult(List<InventoryItem> Items, List<string> Errors);
 internal record DiagnosticsResult(List<DiagnosticItem> Items, string? Error);
 internal sealed class Snapshot
 {
-    internal DateTime Time {get;init;} = DateTime.Now;
+    internal DateTime Time {get;set;} = DateTime.Now;
     internal double? Cpu {get;set;}
     internal double? Ram {get;set;}
     internal double? RamUsedGB {get;set;}

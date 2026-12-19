@@ -1,4 +1,4 @@
-FAILCONTROL 1.1.1 PORTABLE — WINDOWS 10 / 11 (x64)
+FAILCONTROL 2.0.0 PORTABLE — WINDOWS 10 / 11 (x64)
 ================================================
 
 FailControl je české centrum monitorování PC s tmavým přehledovým
@@ -13,7 +13,7 @@ Aplikace uvolní vložené závislosti a FPS měřič do místního
 uživatelského úložiště. Měřič je součástí programu, ne další
 ručně stahované aplikace. Integrita se kontroluje pomocí SHA-256.
 
-OPRAVA 1.1.1: System.Management 10.0.2 (řeší NU1605 při obnově balíčků).
+Zachována oprava System.Management 10.0.2 (NU1605).
 
 POZOR: Tento ZIP obsahuje zdrojový projekt pro vytvoření výše
 popsaného EXE, nikoli již sestavený soubor. Nelze jej vydávat
@@ -26,7 +26,7 @@ testy, během sestavení stáhne oficiální PresentMon v2.5.1 z
 repozitáře GameTechDev/PresentMon, zkontroluje SHA-256 a vloží jej
 i licenci do výsledku. Poté vytvoří samostatné EXE. Workflow
 ověřuje, že nevznikly doprovodné soubory.
-V Actions stáhněte artefakt FailControl-1.1.1-Portable-x64,
+V Actions stáhněte artefakt FailControl-2.0.0-Portable-x64,
 rozbalte jej a spusťte FailControl.exe.
 Na počítači, kde EXE používáte, žádný SDK ani měřič nestahujete.
 
@@ -126,3 +126,31 @@ OMEZENÍ A OVĚŘENÍ
   pomocí Test.cmd nebo workflow. Zatím nebyly spuštěny.
 - Neodstraňujte systémové zabezpečení nebo omezení kvůli aplikaci.
 - Viz tests/TESTOVANI-WINDOWS.md pro kontrolu integrace.
+
+NOVINKY 2.0.0
+- Originální kompaktní dashboard FailControl: tmavé karty, živé teplotní
+  ukazatele, grafy využití a sítě, rychlé přechody a konkrétní akce.
+- Napájecí profily: aplikace načte skutečné existující plány Windows.
+  Vybereš profil a potvrdíš použití. Program změnu ověří načtením
+  aktivního profilu. Windows může změnu zakázat nebo nabídnout jen jeden
+  profil. Nastavení si pamatuje Windows, změna platí i po zavření aplikace.
+- Moje knihovna: přidávej, spouštěj a odebírej zkratky vlastních EXE.
+  Odebrání zkratky nesmaže aplikaci ani žádný soubor.
+- Procesy: až 250 skutečných dostupných procesů, vyhledávání podle názvu
+  nebo PID a připnutí vybraného procesu pro měření FPS.
+- Herní relace: spustí záznam a vlastní FPS overlay (bez zásahu do hry);
+  jeden další stisk relaci ukončí a otevře uložitelný záznam.
+  Není to automatické zvýšení FPS, nezastavuje procesy ani služby.
+- Záznam výkonu: až 900 vzorků / 30 minut, CPU/GPU/RAM, teploty, síť,
+  nové naměřené FPS vzorky. Přehled průměrů a maxim, graf a CSV export.
+  Záznam je jen v paměti, dokud jej ručně neexportuješ.
+- Nastavení: vlastní interval měření 2–10 sekund, spouštění
+  FailControl po přihlášení lze zapnout i zase vypnout.
+- Diagnostická kontrola: aktuální teploty, disky, baterie, dostupný stav
+  fyzických disků a vybrané systémové události přímo v aplikaci.
+
+DŮLEŽITÉ: Přímé ruční ovládání ventilátorů není pro všechny notebooky
+dostupné přes bezpečné veřejné rozhraní. FailControl zobrazuje otáčky,
+pokud je systém poskytuje, a otevírá NitroSense. Neprovádí přímé
+zápisy do řídicího čipu. Chybějící údaje o senzorech nebo FPS nejsou
+nahrazovány vymyšlenými hodnotami.

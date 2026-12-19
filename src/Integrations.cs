@@ -13,11 +13,15 @@ internal sealed class Preferences
     public int CpuWarning {get;set;}=95;
     public int GpuWarning {get;set;}=90;
     public bool MonitorSensors {get;set;}=true;
+    public List<AppShortcut> Shortcuts {get;set;}=new();
+    public int IntervalSeconds {get;set;}=2;
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FailControl");
     public static Preferences Load(){
         Preferences p;
         try{p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(Folder,"settings.json")))??new();}
         catch{p=new();}
+        p.Shortcuts=(p.Shortcuts??new()).Where(x=>x!=null&&!string.IsNullOrWhiteSpace(x.Name)&&!string.IsNullOrWhiteSpace(x.Path)).Take(100).ToList();
+        p.IntervalSeconds=Math.Clamp(p.IntervalSeconds,2,10);
         p.CpuWarning=Math.Clamp(p.CpuWarning,60,105);p.GpuWarning=Math.Clamp(p.GpuWarning,55,100);
         bool newBundle=p.BundledVersion!=BundledPresentMon.Version;
         p.PresentMonPath=BundledPresentMon.Prepare();

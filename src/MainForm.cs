@@ -5,10 +5,10 @@ using System.Drawing.Drawing2D;
 using System.Text;
 namespace FailControl;
 
-internal sealed class MainForm:Form
+internal sealed partial class MainForm:Form
 {
-    internal static readonly Color Bg=Color.FromArgb(12,14,16), Side=Color.FromArgb(17,19,22), PanelColor=Color.FromArgb(23,25,29), Edge=Color.FromArgb(44,48,54),
-        Ink=Color.FromArgb(241,243,250), Muted=Color.FromArgb(174,180,201), Violet=Color.FromArgb(181,155,255), Green=Color.FromArgb(65,218,162), Amber=Color.FromArgb(255,199,112), Red=Color.FromArgb(255,145,155), Cyan=Color.FromArgb(105,201,240);
+    internal static readonly Color Bg=Color.FromArgb(12,12,15), Side=Color.FromArgb(19,19,23), PanelColor=Color.FromArgb(23,23,29), Edge=Color.FromArgb(43,43,51),
+        Ink=Color.FromArgb(241,243,250), Muted=Color.FromArgb(151,153,167), Violet=Color.FromArgb(181,155,255), Green=Color.FromArgb(65,218,162), Amber=Color.FromArgb(255,199,112), Red=Color.FromArgb(255,145,155), Cyan=Color.FromArgb(105,201,240);
     private static readonly Dictionary<string,Font> fonts=new();
     private readonly Preferences prefs=Preferences.Load();
     private readonly Telemetry telemetry=new();
@@ -39,29 +39,31 @@ internal sealed class MainForm:Form
 
     internal MainForm()
     {
-        Text="FailControl • Správa počítače";Font=F(10);BackColor=Bg;ForeColor=Ink;Size=new Size(1250,830);MinimumSize=new Size(960,680);
+        Text="FailControl • Správa počítače";Font=F(10);BackColor=Bg;ForeColor=Ink;Size=new Size(1390,870);MinimumSize=new Size(1040,720);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,BackColor=Bg,ColumnCount=2,RowCount=1,Margin=Padding.Empty};
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,212));root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));Controls.Add(root);
-        var side=new Panel{Dock=DockStyle.Fill,BackColor=Side,Padding=new Padding(12,21,12,16),Margin=Padding.Empty};root.Controls.Add(side,0,0);
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,198));root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));Controls.Add(root);
+        var side=new Panel{Dock=DockStyle.Fill,BackColor=Side,Padding=new Padding(12,18,12,14),Margin=Padding.Empty};root.Controls.Add(side,0,0);
         var menu=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Margin=Padding.Empty};
         side.Controls.Add(menu);
-        var brand=LabelOf("FailControl",23,Violet,true);brand.Margin=new Padding(6,0,0,0);menu.Controls.Add(brand);
-        var label=LabelOf("Centrum výkonu PC",10,Muted);label.Margin=new Padding(7,1,0,23);menu.Controls.Add(label);
+        var brand=LabelOf("FailControl",21,Ink,true);brand.Margin=new Padding(6,0,0,0);menu.Controls.Add(brand);
+        var label=LabelOf("Centrum výkonu PC",10,Muted);label.Margin=new Padding(7,1,0,19);menu.Controls.Add(label);
         AddNav(menu,"home","Přehled");
         AddNav(menu,"hardware","Hardware a zařízení");
+        AddNav(menu,"apps","Procesy a knihovna");
         AddNav(menu,"gaming","Hraní a FPS");
         AddNav(menu,"fans","Ventilátory");
         AddNav(menu,"power","Napájení a baterie");
         AddNav(menu,"diagnostics","Diagnostika");
         AddNav(menu,"storage","Úložiště a start");
+        AddNav(menu,"history","Záznam výkonu");
         AddNav(menu,"settings","Nastavení");
-        var ver=LabelOf("v1.1.1 • portable",9,Muted);ver.AutoSize=false;ver.Height=25;ver.Dock=DockStyle.Bottom;side.Controls.Add(ver);
+        var ver=LabelOf("v2.0.0 • portable",9,Muted);ver.AutoSize=false;ver.Height=25;ver.Dock=DockStyle.Bottom;side.Controls.Add(ver);
 
-        var main=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(24,22,24,12),Margin=Padding.Empty,BackColor=Bg};
+        var main=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(20,18,18,8),Margin=Padding.Empty,BackColor=Bg};
         main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute,46));main.RowStyles.Add(new RowStyle(SizeType.Absolute,34));main.RowStyles.Add(new RowStyle(SizeType.Percent,100));main.RowStyles.Add(new RowStyle(SizeType.Absolute,30));
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute,40));main.RowStyles.Add(new RowStyle(SizeType.Absolute,30));main.RowStyles.Add(new RowStyle(SizeType.Percent,100));main.RowStyles.Add(new RowStyle(SizeType.Absolute,30));
         root.Controls.Add(main,1,0);
         heading=LabelOf("",24,Ink,true);heading.Dock=DockStyle.Fill;main.Controls.Add(heading,0,0);
         subheading=LabelOf("",10,Muted);subheading.Dock=DockStyle.Fill;main.Controls.Add(subheading,0,1);
@@ -70,22 +72,23 @@ internal sealed class MainForm:Form
         tray=new NotifyIcon{Icon=SystemIcons.Information,Text="FailControl",Visible=true};
         tray.DoubleClick+=(s,e)=>{Show();WindowState=FormWindowState.Normal;Activate();};
         var menuTray=new ContextMenuStrip();menuTray.Items.Add("Otevřít FailControl",null,(s,e)=>{Show();WindowState=FormWindowState.Normal;Activate();});menuTray.Items.Add("Ukončit",null,(s,e)=>Close());tray.ContextMenuStrip=menuTray;
+        liveTimer.Interval=prefs.IntervalSeconds*1000;
         liveTimer.Tick+=async(s,e)=>await ReadLive();fpsTimer.Tick+=async(s,e)=>await ReadFps();
-        Shown+=async(s,e)=>{if(initialized)return;initialized=true;liveTimer.Start();fpsTimer.Start();await ReadLive();_ = LoadInventory();};
+        Shown+=async(s,e)=>{if(initialized)return;initialized=true;liveTimer.Start();fpsTimer.Start();await ReadLive();_ = LoadInventory();_ = LoadPlans();};
         FormClosed+=(s,e)=>{closed=true;liveTimer.Stop();fpsTimer.Stop();life.Cancel();tray.Visible=false;tray.Dispose();overlay?.Close();if(readTask is {IsCompleted:false} task)_=task.ContinueWith(_=>telemetry.Dispose());else telemetry.Dispose();liveTimer.Dispose();fpsTimer.Dispose();};
         ShowPage("home");
     }
     private static Label LabelOf(string text,float size,Color color,bool bold=false)=>new(){Text=text,AutoSize=true,ForeColor=color,BackColor=Color.Transparent,Font=F(size,bold),Margin=Padding.Empty};
     private Button Btn(string caption,bool primary=false, int width=175){
-        var b=new Button{Text=caption,Width=width,Height=39,Font=F(10),FlatStyle=FlatStyle.Flat,BackColor=primary?Violet:PanelColor,ForeColor=primary?Bg:Ink,Margin=new Padding(0,4,8,2),Cursor=Cursors.Hand,UseVisualStyleBackColor=false};
+        var b=new StudioButton{Text=caption,Width=width,Height=34,Font=F(10),FlatStyle=FlatStyle.Flat,BackColor=primary?Violet:PanelColor,ForeColor=primary?Bg:Ink,Margin=new Padding(0,4,8,2),Cursor=Cursors.Hand,UseVisualStyleBackColor=false};
         b.FlatAppearance.BorderColor=primary?Violet:Edge;
         void Round(){if(b.Width<4||b.Height<4)return;using var path=Shapes.Round(new Rectangle(0,0,b.Width,b.Height),7);var old=b.Region;b.Region=new Region(path);old?.Dispose();}
         b.SizeChanged+=(s,e)=>Round();Round();return b;
     }
-    private Button ActionBtn(string caption,Action action,bool primary=false,int width=175){var b=Btn(caption,primary,width);b.Click+=(s,e)=>action();return b;}
+    private Button ActionBtn(string caption,Action action,bool primary=false,int width=175){var b=Btn(caption,primary,width);b.Click+=(s,e)=>{try{action();}catch(Exception ex){if(!closed)MessageBox.Show(this,ex.Message,"FailControl");}};return b;}
     private Button AsyncBtn(string caption,Func<Task> action,bool primary=false,int width=175){var b=Btn(caption,primary,width);b.Click+=async(s,e)=>{b.Enabled=false;try{await action();}catch(Exception ex){if(!closed)MessageBox.Show(this,ex.Message);}finally{if(!b.IsDisposed)b.Enabled=true;}};return b;}
     private void AddNav(FlowLayoutPanel parent,string id,string caption){
-        var b=Btn(caption,false,188);b.Height=43;b.TextAlign=ContentAlignment.MiddleLeft;b.Padding=new Padding(10,0,0,0);b.FlatAppearance.BorderSize=0;b.Margin=new Padding(0,1,0,2);
+        var b=Btn(caption,false,174);b.Height=39;b.TextAlign=ContentAlignment.MiddleLeft;b.Padding=new Padding(12,0,0,0);b.FlatAppearance.BorderSize=0;b.Margin=new Padding(0,1,0,2);
         b.Click+=async(s,e)=>{ShowPage(id);if(id=="hardware"&&inventory.Count==0)await LoadInventory();if(id=="diagnostics"&&diagnostics.Count==0&&diagnosticNotice=="Dosud nenačteno.")await LoadDiagnostics();if(id=="storage"&&startup.Count==0&&startNotice=="Dosud nenačteno.")await LoadStartup();};nav[id]=b;parent.Controls.Add(b);
     }
     private static TableLayoutPanel Stack(Color color,int padding=0){
@@ -115,61 +118,25 @@ internal sealed class MainForm:Form
         grids[key]=g;Row(t,g,10);return g;
     }
     private void ShowPage(string id){
-        if(closed)return;page=id;content.SuspendLayout();values.Clear();grids.Clear();trend=null;cpuGauge=null;gpuGauge=null;cpuBar=null;gpuBar=null;ramBar=null;
+        if(closed)return;page=id;content.SuspendLayout();values.Clear();grids.Clear();trend=null;downloadGraph=null;storageBar=null;planCombo=null;shortcutList=null;cpuGauge=null;gpuGauge=null;cpuBar=null;gpuBar=null;ramBar=null;
         foreach(var pair in nav){pair.Value.BackColor=pair.Key==id?Color.FromArgb(30,34,41):Side;pair.Value.ForeColor=pair.Key==id?Violet:Muted;}
         while(content.Controls.Count>0)content.Controls[0].Dispose();
         var t=Stack(Bg);t.Padding=new Padding(0,0,12,0);content.Controls.Add(t);
         switch(id){
             case "hardware":Head("Hardware a zařízení","Rozpoznané komponenty a dostupné senzory počítače");Hardware(t);break;
+            case "apps":Head("Procesy a knihovna","Vyhledej skutečné procesy a spouštěj vlastní aplikace");Apps(t);break;
+            case "history":Head("Záznam výkonu","Místní měření na vyžádání, bez záznamu obsahu obrazovky");History(t);break;
             case "gaming":Head("Hraní a FPS","Měření skutečných Present událostí z grafické aplikace");Gaming(t);break;
             case "fans":Head("Ventilátory","Otáčky a teploty z dostupných hardwarových senzorů");Fans(t);break;
-            case "power":Head("Napájení a baterie","Stav adaptéru, nabíjení a opotřebení podle systému");Power(t);break;
+            case "power":Head("Napájení a baterie","Stav adaptéru, nabíjení a opotřebení podle systému");Power(t);_ = LoadPlans();break;
             case "diagnostics":Head("Diagnostika","Události Windows a aktuální upozornění");Diagnostics(t);break;
             case "storage":Head("Úložiště a start","Disky, dočasné soubory a automatické spouštění");Storage(t);break;
             case "settings":Head("Nastavení","Zdroje měření, oznámení a soukromí");Settings(t);break;
-            default:Head("Přehled počítače","Živá telemetrie • skutečné hodnoty z Windows a dostupných senzorů");Home(t);break;
+            default:Head("Přehled počítače","Živá telemetrie • skutečné hodnoty z Windows a dostupných senzorů");NewHome(t);break;
         }
         content.ResumeLayout(true);RefreshPage(true);
     }
     private void Head(string h,string sub){heading.Text=h;subheading.Text=sub;}
-    private void Home(TableLayoutPanel t)
-    {
-        var top=Stack(PanelColor,13);
-        var statusRow=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2,RowCount=1,BackColor=PanelColor,Margin=Padding.Empty};
-        statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,160));
-        var device=LabelOf("Tento počítač",15,Ink,true);values["deviceName"]=device;device.Dock=DockStyle.Fill;
-        var state=LabelOf("●  Načítám",10,Green,true);state.Dock=DockStyle.Fill;state.TextAlign=ContentAlignment.MiddleRight;values["liveIndicator"]=state;
-        statusRow.Controls.Add(device,0,0);statusRow.Controls.Add(state,1,0);Row(top,statusRow,2);Line(top,"Místní diagnostika a výkon",9,Muted);Row(t,top,10);
-
-        var performance=new TableLayoutPanel{ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Top,BackColor=Bg};
-        performance.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));performance.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
-        for(int i=0;i<2;i++){
-            bool isCpu=i==0;var card=Stack(PanelColor,14);card.Margin=new Padding(i==0?0:5,0,i==0?5:0,0);
-            var pair=new TableLayoutPanel{Dock=DockStyle.Top,ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,BackColor=PanelColor,Margin=Padding.Empty};
-            pair.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));pair.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,112));
-            var text=Stack(PanelColor,0);Line(text,isCpu?"Procesor":"Grafika",13,Ink,true);
-            Line(text,"Nezjištěný model",9,Muted,false,isCpu?"cpuName":"gpuName");Line(text,"—",24,Ink,true,isCpu?"cpu":"gpu");
-            Line(text,isCpu?"Celkové vytížení":"Nejvyšší dostupné vytížení GPU",9,Muted);
-            var gauge=new TemperatureGauge{Size=new Size(112,100),Dock=DockStyle.Top,Accent=isCpu?Cyan:Violet};
-            if(isCpu)cpuGauge=gauge;else gpuGauge=gauge;
-            pair.Controls.Add(text,0,0);pair.Controls.Add(gauge,1,0);Row(card,pair,1);
-            var bar=new UsageStrip{Height=5,Accent=isCpu?Cyan:Violet};if(isCpu)cpuBar=bar;else gpuBar=bar;Row(card,bar,2);
-            performance.Controls.Add(card,i,0);
-        }
-        Row(t,performance,10);
-        var metrics=new TableLayoutPanel{ColumnCount=3,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Top,BackColor=Bg};
-        for(int i=0;i<3;i++)metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100f/3));
-        string[] labels={"Paměť RAM","Herní FPS","Přenos sítě"};string[] keys={"ram","fps","download"};string[] descriptions={"ramDetail","fpsTarget","upload"};
-        for(int i=0;i<3;i++){
-            var c=Stack(PanelColor,13);Line(c,labels[i],11,Ink,true);Line(c,"—",23,i==1?Green:Ink,true,keys[i]);Line(c,"Nezjištěno",9,Muted,false,descriptions[i]);c.Margin=new Padding(i==0?0:5,0,i==2?0:5,0);
-            if(i==0){ramBar=new UsageStrip{Height=5,Accent=Green};Row(c,ramBar,2);}
-            metrics.Controls.Add(c,i,0);
-        }
-        Row(t,metrics,10);
-        var activity=Card(t,"Vytížení v čase","Poslední 2 minuty podle dostupných vzorků");trend=new TrendGraph{Height=147,Dock=DockStyle.Top,BackColor=PanelColor};Row(activity,trend,2);
-        var quick=Card(t,"Stav počítače");Line(quick,"—",11,Ink,true,"powerBrief");Line(quick,"—",10,Amber,false,"notice");
-        var proc=Card(t,"Aktivní procesy","Aktuální využití; bez sledování obsahu.");var g=Grid(proc,"apps",218,"Proces","CPU (%)","RAM (MiB)");g.Columns[0].FillWeight=50;
-    }
     private void Hardware(TableLayoutPanel t){
         var card=Card(t,"Komponenty z Windows");Line(card,inventoryNotice,10,Muted,false,"invNotice");Buttons(card,AsyncBtn("Obnovit zařízení",LoadInventory));
         var g=Grid(card,"inventory",295,"Kategorie","Zařízení","Podrobnosti");g.Columns[0].FillWeight=22;g.Columns[1].FillWeight=40;g.Columns[2].FillWeight=38;
@@ -180,6 +147,8 @@ internal sealed class MainForm:Form
         var c=Card(t,"Aktuální snímková frekvence","Průměr z posledního třísekundového vzorku dominantního swap chainu cílového procesu. Nejde o Hz monitoru.");
         Line(c,"—",30,Green,true,"fps");Line(c,"—",11,Muted,false,"fpsTarget");Line(c,"—",11,Muted,false,"fpsStats");
         Buttons(c,ActionBtn("Vybrat proces",ChooseProcess),ActionBtn("Automatický výběr",()=>{pinnedPid=null;fps=null;RefreshPage(false);}),ActionBtn("Zapnout/vypnout overlay",ToggleOverlay,false,205));
+        Buttons(c,ActionBtn("Herní relace",ToggleGamingSession,true,170),ActionBtn("Záznam výkonu",()=>ShowPage("history"),false,185));
+        Line(c,"—",10,Muted,false,"gameSession");
         var pm=Card(t,"Vestavěné měření FPS","Měřič PresentMon je součástí tohoto EXE. Některé hry, režimy zobrazení a oprávnění mohou měření omezit.");
         Line(pm,BundledPresentMon.Status,10,Muted,false,"pmPath");Buttons(pm,ActionBtn("Ověřit vestavěný měřič",VerifyBundle,true,210));
         var windows=Card(t,"Herní režim Windows","Otevře oficiální nastavení, kde lze herní režim upravit. FailControl nemění priority procesů ani nezastavuje ochranné služby.");
@@ -191,12 +160,15 @@ internal sealed class MainForm:Form
         Buttons(acer,AsyncBtn("Otevřít NitroSense",async()=>{message=await Integration.OpenNitroSense(life.Token);if(!closed){UpdateFooter();MessageBox.Show(this,message,"NitroSense");}},true,210),ActionBtn("Podpora Acer",()=>OpenUri("https://www.acer.com/support"),false));
     }
     private void Power(TableLayoutPanel t){
+        PowerControl(t);
         var c=Card(t,"Baterie a adaptér");Line(c,"—",27,Violet,true,"battery");Line(c,"—",12,Ink,true,"powerBrief");Line(c,"—",11,Muted,false,"health");Line(c,"—",11,Amber,false,"powerNote");
         Buttons(c,AsyncBtn("Export baterie HTML",BatteryReport,true,205),ActionBtn("Napájení Windows",()=>OpenUri("ms-settings:powersleep"),false));
         var d=Card(t,"Diagnostika napájení","Nenabíjení při připojeném adaptéru nemusí být porucha. Výrobce může používat limit nabití nebo dočasnou ochranu. Aplikace sama neměří elektrické parametry nabíječky.");
         Buttons(d,ActionBtn("Zobrazit systémové chyby",async()=>{ShowPage("diagnostics");await LoadDiagnostics();},false,220));
     }
     private void Diagnostics(TableLayoutPanel t){
+        var overview=Card(t,"Kontrola stavu počítače","Výsledek podle dostupných senzorů a údajů Windows, nikoli odhad životnosti nebo potvrzená závada.");
+        Line(overview,"—",11,Ink,true,"checkCooling");Line(overview,"—",11,Ink,true,"checkDisk");Line(overview,"—",11,Ink,true,"checkBattery");Line(overview,"—",10,Muted,false,"checkDevices");
         var c=Card(t,"Systémová upozornění");Line(c,"—",11,Amber,false,"notice");Line(c,diagnosticNotice,10,Muted,false,"diagNotice");
         Buttons(c,AsyncBtn("Načíst chyby Windows",LoadDiagnostics,true,210),ActionBtn("Historie spolehlivosti",()=>OpenWindows("perfmon.exe","/rel"),false,200),ActionBtn("Prohlížeč událostí",()=>OpenWindows("eventvwr.msc"),false,190));
         var g=Grid(c,"diagnostics",338,"Čas","Zdroj","Kód","Úroveň","Popis");g.Columns[0].FillWeight=20;g.Columns[1].FillWeight=23;g.Columns[2].FillWeight=10;g.Columns[3].FillWeight=13;g.Columns[4].FillWeight=55;
@@ -212,14 +184,15 @@ internal sealed class MainForm:Form
         Buttons(start,AsyncBtn("Obnovit seznam",LoadStartup),ActionBtn("Aplikace po spuštění",()=>OpenUri("ms-settings:startupapps"),false,198));
     }
     private void Settings(TableLayoutPanel t){
+        PersonalSettings(t);
         var c=Card(t,"Automatické měření");
-        var sensors=new CheckBox{Text="Číst dostupné pokročilé senzory LibreHardwareMonitor",AutoSize=true,Checked=prefs.MonitorSensors,ForeColor=Ink,Font=F(10)};
+        var sensors=new StudioToggle{Text="Číst dostupné pokročilé senzory LibreHardwareMonitor",AutoSize=true,Checked=prefs.MonitorSensors,ForeColor=Ink,Font=F(10)};
         sensors.CheckedChanged+=(s,e)=>{prefs.MonitorSensors=sensors.Checked;SavePreferences();};Row(c,sensors,10);
-        var auto=new CheckBox{Text="Automaticky měřit FPS cílové aplikace (PresentMon)",AutoSize=true,Checked=prefs.FpsEnabled,ForeColor=Ink,Font=F(10)};
+        var auto=new StudioToggle{Text="Automaticky měřit FPS cílové aplikace (PresentMon)",AutoSize=true,Checked=prefs.FpsEnabled,ForeColor=Ink,Font=F(10)};
         auto.CheckedChanged+=(s,e)=>{if(auto.Checked&&!Preferences.ValidPresentMon(prefs.PresentMonPath)){auto.Checked=false;MessageBox.Show(this,BundledPresentMon.Status);return;}prefs.FpsEnabled=auto.Checked;if(!auto.Checked)fps=null;SavePreferences();};Row(c,auto,10);
         Buttons(c,ActionBtn("Ověřit vestavěný měřič",VerifyBundle,false,210),ActionBtn("Licence součástí",ShowLicenses,false,180));
         var n=Card(t,"Oznámení o teplotě","Upozornění je pouze uživatelská hranice, nikoli pevně stanovený bezpečnostní limit komponenty.");
-        var cb=new CheckBox{Text="Oznámit překročení hranice",AutoSize=true,Checked=prefs.TempNotifications,ForeColor=Ink,Font=F(10)};
+        var cb=new StudioToggle{Text="Oznámit překročení hranice",AutoSize=true,Checked=prefs.TempNotifications,ForeColor=Ink,Font=F(10)};
         cb.CheckedChanged+=(s,e)=>{prefs.TempNotifications=cb.Checked;SavePreferences();};Row(n,cb,8);
         var thresholds=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Margin=new Padding(0,2,0,0)};
         thresholds.Controls.Add(LabelOf("CPU °C",10,Muted));var cpu=new NumericUpDown{Minimum=60,Maximum=105,Value=prefs.CpuWarning,Width=75,BackColor=Side,ForeColor=Ink};thresholds.Controls.Add(cpu);
@@ -234,7 +207,8 @@ internal sealed class MainForm:Form
             bool sensors=prefs.MonitorSensors;
             readTask=Task.Run(()=>telemetry.Read(sensors));
             var value=await readTask;if(closed)return;snap=value;
-            Push(cpuTrail,value.Cpu);Push(gpuTrail,value.Gpu);Push(ramTrail,value.Ram);
+            Push(cpuTrail,value.Cpu);Push(gpuTrail,value.Gpu);Push(ramTrail,value.Ram);Push(netTrail,value.DownloadMbps);
+            RecordSample(value);
             if(prefs.TempNotifications&&DateTime.Now-lastAlert>TimeSpan.FromMinutes(5)){
                 string? notice=null;
                 if(value.CpuTemp is double cpu&&cpu>=prefs.CpuWarning)notice=$"CPU překročilo zvolenou hranici: {cpu:0} °C.";
@@ -316,7 +290,7 @@ internal sealed class MainForm:Form
         using var dialog=new SaveFileDialog{Title="Uložit lokální diagnostiku",FileName="FailControl-diagnostika.txt",Filter="Text (*.txt)|*.txt",OverwritePrompt=true};
         if(dialog.ShowDialog(this)!=DialogResult.OK)return;
         try{
-            var b=new StringBuilder("FailControl 1.1.1 • "+DateTime.Now.ToString("g")+"\r\n");
+            var b=new StringBuilder("FailControl 2.0.0 • "+DateTime.Now.ToString("g")+"\r\n");
             b.AppendLine("Stav událostí: "+diagnosticNotice);
             foreach(var r in diagnostics)b.AppendLine($"{r.Time:g} | {r.Provider} | {r.Id} | {r.Level} | {r.Message}");
             File.WriteAllText(dialog.FileName,b.ToString(),Encoding.UTF8);MessageBox.Show(this,"Diagnostika byla uložena místně. Obsahuje systémové záznamy; před sdílením jej zkontrolujte.");
@@ -327,8 +301,11 @@ internal sealed class MainForm:Form
     private void Set(string key,string text,Color? color=null){if(values.TryGetValue(key,out var l)&&!l.IsDisposed){if(l.Text!=text)l.Text=text;if(color.HasValue)l.ForeColor=color.Value;}}
     private void Fill(string key,IEnumerable<object?[]> rows){
         if(!grids.TryGetValue(key,out var g)||g.IsDisposed)return;
+        var data=rows.ToArray();
+        if(g.Rows.Count==data.Length&&Enumerable.Range(0,data.Length).All(i=>data[i].Length==g.Columns.Count&&Enumerable.Range(0,data[i].Length).All(j=>Equals(g.Rows[i].Cells[j].Value,data[i][j]))))return;
         int scroll=g.FirstDisplayedScrollingRowIndex;
-        g.SuspendLayout();try{g.Rows.Clear();foreach(var r in rows)g.Rows.Add(r);if(scroll>=0&&scroll<g.Rows.Count)g.FirstDisplayedScrollingRowIndex=scroll;g.ClearSelection();}finally{g.ResumeLayout();}
+        string? selected=g.SelectedRows.Count>0?g.SelectedRows[0].Cells[0].Value?.ToString():null;
+        g.SuspendLayout();try{g.Rows.Clear();foreach(var r in data)g.Rows.Add(r);if(scroll>=0&&scroll<g.Rows.Count)g.FirstDisplayedScrollingRowIndex=scroll;g.ClearSelection();if(selected!=null){foreach(DataGridViewRow row in g.Rows)if(row.Cells[0].Value?.ToString()==selected){row.Selected=true;break;}}}finally{g.ResumeLayout();}
     }
     private static string Val(double? n,string unit="",string fmt="0")=>n is double v&&double.IsFinite(v)?v.ToString(fmt)+unit:"—";
     private static string Yes(bool? b,string yes,string no)=>b==true?yes:b==false?no:"Nezjištěno";
@@ -364,16 +341,18 @@ internal sealed class MainForm:Form
         if(b!=null&&Metrics.ChargingNotice(b.Ac,b.Present,b.Charging,b.Percent) is string issue)warnings.Add(issue);
         if(s?.Drives.Any(d=>d.TotalGB>0&&d.FreeGB/d.TotalGB<0.08)==true)warnings.Add("Na některém disku je méně než 8 % volného místa.");
         if(!fresh)warnings.Add("Čekám na čerstvá data.");
+        Set("issueCount",fresh?warnings.Count.ToString():"—",warnings.Count==0?Green:Amber);
         Set("notice",warnings.Count==0?"Žádné upozornění z dostupných aktuálních měření.":string.Join(" ",warnings),warnings.Count==0?Green:Amber);
         Set("invNotice",inventoryNotice);Set("diagNotice",diagnosticNotice);Set("startNotice",startNotice);
-        if(trend!=null)trend.SetSeries(cpuTrail.ToArray(),gpuTrail.ToArray(),ramTrail.ToArray());
+        RefreshExtras(s,f);
+        if(trend!=null){if(page=="history")trend.SetSeries(samples.TakeLast(60).Select(x=>x.Cpu).ToArray(),samples.TakeLast(60).Select(x=>x.Gpu).ToArray(),samples.TakeLast(60).Select(x=>x.Ram).ToArray());else trend.SetSeries(cpuTrail.ToArray(),gpuTrail.ToArray(),ramTrail.ToArray());}
         if(full){
             if(s!=null){
-                Fill("apps",s.Apps.Select(x=>new object?[]{x.Name+" ("+x.Id+")",Val(x.Cpu,"","0.0"),Val(x.MemoryMB,"","0")}));
+                RefreshProcesses(s);
                 Fill("sensors",s.Sensors.Select(x=>new object?[]{x.Device,x.Name,SensorText(x)}));
                 Fill("fans",s.Sensors.Where(x=>x.Type=="Fan"||x.Type=="Control").Select(x=>new object?[]{x.Device,x.Name,SensorText(x)}));
                 Fill("drives",s.Drives.Select(x=>new object?[]{x.Name,Val(x.TotalGB," GiB","0.0"),Val(x.FreeGB," GiB","0.0"),x.Format}));
-            }else{Fill("apps",Array.Empty<object?[]>());Fill("sensors",Array.Empty<object?[]>());Fill("fans",Array.Empty<object?[]>());Fill("drives",Array.Empty<object?[]>());}
+            }else{Fill("processes",Array.Empty<object?[]>());Fill("apps",Array.Empty<object?[]>());Fill("sensors",Array.Empty<object?[]>());Fill("fans",Array.Empty<object?[]>());Fill("drives",Array.Empty<object?[]>());}
             // Static tables are modest; keep their scroll positions while updating.
             Fill("inventory",inventory.Select(x=>new object?[]{x.Category,x.Name,x.Detail}));
             Fill("startup",startup.Select(x=>new object?[]{x.Name,x.Detail}));
@@ -440,7 +419,7 @@ internal sealed class RoundedTable:TableLayoutPanel
         e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.Clear(Parent?.BackColor??MainForm.Bg);
         var rect=new Rectangle(0,0,Width-1,Height-1);
         using var path=Shapes.Round(rect,11);
-        using var brush=new LinearGradientBrush(rect,Color.FromArgb(27,29,33),Color.FromArgb(19,21,24),LinearGradientMode.ForwardDiagonal);
+        using var brush=new LinearGradientBrush(rect,Color.FromArgb(27,27,34),Color.FromArgb(19,19,24),LinearGradientMode.ForwardDiagonal);
         using var border=new Pen(MainForm.Edge);e.Graphics.FillPath(brush,path);e.Graphics.DrawPath(border,path);
     }
 }
@@ -462,7 +441,7 @@ internal sealed class TemperatureGauge:Control
     private double? reading;
     internal Color Accent{get;set;}=MainForm.Cyan;
     internal double? Reading{get=>reading;set{reading=value;Invalidate();}}
-    internal TemperatureGauge(){DoubleBuffered=true;ResizeRedraw=true;}
+    internal TemperatureGauge(){SetStyle(ControlStyles.SupportsTransparentBackColor,true);DoubleBuffered=true;ResizeRedraw=true;}
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;int size=Math.Min(Width-16,Height-13);if(size<20)return;

@@ -12,3 +12,16 @@
 10. Ověřte náhled čištění pomocí neškodných testovacích souborů a explicitního výběru; nevybrané a systémové soubory nesmí být dotčeny.
 11. Ověřte místní upozornění při změně uživatelské hranice pomocí normálních existujících teplot, ne zahříváním zařízení.
 12. Zkontrolujte, že aplikace nepřistupuje k soukromým aktivitám uživatele a že se nastavení uloží až po interakci.
+
+## Regrese 2.0.0
+- Přehled: zkontrolujte karty při 100 % a 125 % DPI, změňte velikost okna.
+- Napájení: načtěte existující plány, aktivujte jiný běžný plán, ověřte
+  zobrazený aktivní plán a případně obnovte původní.
+- Knihovna: přidejte známou lokálně instalovanou aplikaci, spusťte ji,
+  odeberte zkratku; původní EXE musí zůstat na disku.
+- Procesy: filtrujte názvem a PID, vybraný řádek musí připnout správný PID.
+- Záznam: spusťte, vyčkejte několik vzorků, zastavte a exportujte CSV;
+  testujte chybějící senzory (prázdná pole), desetinné tečky.
+- Herní relace: ověřte spuštění a ukončení záznamu a overlay.
+- Nastavení: přepněte interval měření, ověřte postupné uložení a obnovu.
+- Spuštění s Windows: zapnout a opět vypnout; nesmí měnit jiné záznamy.

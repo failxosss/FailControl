@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>FailControl</AssemblyName>
     <RootNamespace>FailControl</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>2.0.0</Version>
     <Company>Failxos</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PublishTrimmed>false</PublishTrimmed>

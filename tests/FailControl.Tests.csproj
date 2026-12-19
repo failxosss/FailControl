@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/Models.cs" Link="Models.cs" />
+    <Compile Include="../src/FeatureModels.cs" Link="FeatureModels.cs" />
   </ItemGroup>
 </Project>

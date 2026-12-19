@@ -1,4 +1,4 @@
-FailControl 1.1.1 — third party components
+FailControl 2.0.0 — third party components
 
 LibreHardwareMonitorLib 0.9.6
 Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor

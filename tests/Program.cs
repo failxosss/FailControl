@@ -28,4 +28,12 @@ Check(Metrics.ParsePresentMon("bad header\nfoo",43,"game").Fps==null,"unknown CS
 Check(Metrics.ParsePresentMon("ProcessID,MsBetweenPresents\n43,10\n43,10\n",43,"game").Fps==null,"insufficient measurements not invented");
 Check(Metrics.ParsePresentMon("ProcessID,MsBetweenPresents\n43,10\n43,10\n43,10\n43,10\n43,10\n",43,"game").Low1==null,"1% low not reported on insufficient sample");
 Check(Metrics.ParsePresentMon("ProcessID,MsBetweenPresents\n43,NaN\n43,Infinity\n43,-1\n43,0\n",43,"game").Fps==null,"non-finite and negative rejected");
+var planId=Guid.Parse("381b4222-f694-41f0-9685-ff5bb260df2e");
+var plans=PowerPlanParser.Parse("Existující schémata:\nGUID schématu napájení: "+planId+"  (Vyvážený) *\nDup: "+planId+" (Dup)\nnoise");
+Check(plans.Count==1&&plans[0].Id==planId&&plans[0].Name=="Vyvážený","localized power scheme and duplicate filtering");
+Check(PowerPlanParser.Parse("nothing").Count==0,"invalid powercfg output rejected");
+var log=PerformanceLog.Csv(new[]{new PerformanceSample(new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc),10.25,null,20,60,55,0,0,double.NaN)});
+Check(log.Contains(",10.25,,20,60,55,0,0,"),"CSV invariant decimal and missing GPU");
+Check(!log.Contains("NaN"),"CSV excludes non-finite values");
+Check(PerformanceLog.Csv(Array.Empty<PerformanceSample>()).Trim().Split('\n').Length==1,"empty recording contains header only");
 Console.WriteLine($"Passed {checks} calculations without accessing real hardware or user processes.");
