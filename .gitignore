@@ -1,9 +1,4 @@
 **/bin/
 **/obj/
-publish/
-*.user
-*.pdb
-
-src/Resources/PresentMon*
-
 portable/
+.vs/

@@ -1,156 +1,65 @@
-FAILCONTROL 2.0.0 PORTABLE — WINDOWS 10 / 11 (x64)
-================================================
+FAILDESK 1.0.0 — ČESKÉ STUDIO VZHLEDU WINDOWS 10/11 x64
+======================================================
 
-FailControl je české centrum monitorování PC s tmavým přehledovým
-rozhraním, barevnými grafy a ukazateli inspirovanými moderními
-monitorovacími dashboardy.
+FailDesk je samostatný upravitelný dock, navržený jako vlastní panel
+nad hlavním panelem Windows. Na panelu spouštíš skutečné programy.
+Nejde o přepis systémové lišty Exploreru. Nativní panel zůstává
+funkční. V nastavení Windows ho můžeš ručně automaticky skrýt.
+FailDesk Windows ochrany ani systémové soubory nemění.
 
-HOTOVÉ PORTABLE EXE – PRO KONCOVÉHO UŽIVATELE
-Výsledným artefaktem sestavení je jediný FailControl.exe. Obsahuje
-.NET runtime, knihovny aplikace a ověřený konzolový PresentMon.
-Na cílovém počítači se neinstaluje .NET SDK, runtime ani PresentMon.
-Aplikace uvolní vložené závislosti a FPS měřič do místního
-uživatelského úložiště. Měřič je součástí programu, ne další
-ručně stahované aplikace. Integrita se kontroluje pomocí SHA-256.
+JAK ZÍSKAT EXE
+1. Nahraj VŠECHEN obsah tohoto ZIPu do repozitáře GitHub (včetně
+   skryté složky .github). Povolené GitHub Actions sestaví projekt.
+2. V Actions otevři Build FailDesk Portable a po úspěšném běhu
+   stáhni artefakt FailDesk-1.0.0-Portable-x64.
+3. Rozbal FailDesk.exe do běžné vlastní složky a spusť.
+Výsledný EXE obsahuje .NET runtime. Na cílovém PC není potřeba
+samostatná instalace .NET ani dalších knihoven. Tento ZIP obsahuje
+zdrojový projekt, nikoli již sestavené EXE.
+Alternativně vývojář na Windows s .NET 8 SDK může použít Build.cmd.
 
-Zachována oprava System.Management 10.0.2 (NU1605).
+OVLÁDÁNÍ
+- První spuštění ukáže dock a Studio. Kdykoliv se Studio otevře
+  ozubeným kolečkem v docku nebo ikonou v oznamovací oblasti.
+- Vzhled panelu: vol plnou barvu, gradient, animovaný gradient nebo
+  obrázek/GIF. Barvy 1/2 nastavují přechod. V režimu Obrázek můžeš
+  nastavit vyplnění, zobrazení celého obrázku nebo roztažení.
+- Ikony a aplikace: Přidat = vybrat EXE či LNK. Import lišty načte
+  dostupné soubory zkratek z místního adresáře připnutých aplikací.
+  Některé moderní/Store aplikace v této složce žádnou zkratku nemají;
+  aplikace lze přidat ručně. Nezapisuje se do systémové lišty.
+- Klikni na aplikaci a nastav jí barvu, gradient či obrázek/GIF
+  samostatně. Můžeš také vybrat vlastní obrázek ikony.
+- Nahoru/dolů mění pořadí. Odebrání odstraní pouze zkratku z docku,
+  nikoliv program na disku. Levým klikem dock spouští aplikaci.
+- Stiskni Použít a uložit. Změny jsou vidět na vlastním docku.
+- Volitelně zvol monitor, horní/dolní okraj, šířku, zaoblení,
+  velikost ikon, mezery, neprůhlednost (celého okna) či názvy.
+- Dock může být nad ostatními okny, nebo se automaticky skrýt při
+  rozpoznání celoobrazovkového okna; skrytí zastaví překreslování.
+- Animace lze vypnout a nastavit frekvenci překreslování 10–30 FPS.
+  GIF respektuje dostupnou délku snímků; nejrychlejší snímky mohou
+  být zpomalené. Maximum 40 MB / 4096 px na stranu / 300 snímků /
+  140 milionů souhrnných pixelů na jeden soubor. Vlastní GIF ikony
+  se zobrazuje staticky; GIF pozadí ikony se animuje.
+- Tapeta plochy: skutečná změna statické tapety Windows (PNG/JPG/BMP)
+  a návrat k záloze předchozího souboru, pokud byla dostupná.
+  Neobnovuje celé schéma vzhledu, režim slideshow nebo nastavení
+  různých tapet na více monitorech. Pro tyto možnosti otevři Windows.
+- Živá animovaná tapeta přímo ZA ikonami plochy není součástí 1.0.
+  Animované je celé pozadí vlastního docku a jeho jednotlivé dlaždice.
+- Motivy: ulož a načti JSON konfiguraci. Obrázky se importují do
+  místního úložiště %LocalAppData%\FailDesk\assets. JSON sám nepřenáší
+  obrázky na jiný PC, a cesty k aplikacím se tam mohou lišit.
+- Automatické spuštění FailDesk při přihlášení lze zapnout nebo
+  opět vypnout v nastavení. Běží viditelně s ikonou v tray.
+- Ukončení přes tray nebo studio zavře vlastní dock. Statická
+  tapeta zůstane, dokud ji nezměníš; návrat je v kartě Tapeta.
 
-POZOR: Tento ZIP obsahuje zdrojový projekt pro vytvoření výše
-popsaného EXE, nikoli již sestavený soubor. Nelze jej vydávat
-za hotové otestované Windows vydání.
-
-A) Doporučené sestavení přes GitHub Actions
-Nahrajte celý obsah ZIPu do vlastního repozitáře, který má Actions
-povolené. Workflow .github/workflows/build.yml na Windows spustí
-testy, během sestavení stáhne oficiální PresentMon v2.5.1 z
-repozitáře GameTechDev/PresentMon, zkontroluje SHA-256 a vloží jej
-i licenci do výsledku. Poté vytvoří samostatné EXE. Workflow
-ověřuje, že nevznikly doprovodné soubory.
-V Actions stáhněte artefakt FailControl-2.0.0-Portable-x64,
-rozbalte jej a spusťte FailControl.exe.
-Na počítači, kde EXE používáte, žádný SDK ani měřič nestahujete.
-
-B) Lokální sestavení pro vývojáře
-Pokud vytváříte EXE na vlastním Windows, použijte .NET 8 SDK:
-https://dotnet.microsoft.com/download/dotnet/8.0
-Internet je při sestavení potřeba pro obnovení závislostí a
-přípravu ověřeného měřiče. Build.cmd připraví balíček a vytvoří
-portable\FailControl.exe. Start-FailControl.cmd spustí hotovou
-verzi, nebo nabídne lokální sestavení. Nevypínejte bezpečnostní
-pravidla kvůli skriptům; alternativou je Windows runner GitHubu.
-
-CO PROGRAM MĚŘÍ
-
-- Živé využití CPU (z časových čítačů Windows), RAM a dostupné GPU.
-- Teploty, ventilátory, takty, napětí a další dostupné snímače pomocí
-  LibreHardwareMonitorLib. Některé notebooky senzory nepředávají
-  nebo vyžadují podporovaný ovladač/další oprávnění. Aplikace sama
-  žádný nesystémový ovladač neinstaluje ani neobchází ochranu Windows.
-  Pokud nejsou hodnoty dostupné, zobrazí se pomlčka.
-- Graf posledních 60 vzorků (přibližně dvě minuty) a aktuální procesy.
-- Zatížení RAM, kapacity a dostupný čtecí/zápisový výkon disků, síťové přenosy (součet adaptérů).
-- Seznam CPU, GPU, RAM, disků, modelu počítače a připojených zařízení.
-- Stav baterie, zda Windows hlásí AC a nabíjení, odhad stavu baterie
-  z kapacit dodaných firmwarem, a export batteryreport HTML.
-- Vybrané systémové události (například WHEA, disk, ACPI, Kernel-Power,
-  GPU a ovladače) z posledních 7 dní. Události nejsou samy o sobě
-  potvrzenou poruchou a přehled je omezený.
-- Volitelná oznámení při překročení uživatelem nastavených hranic
-  teplot. Hranice nejsou doporučené teplotní limity pro každý model.
-- Náhled a výslovně potvrzené odstranění vybraných starých
-  dočasných souborů přímo v uživatelově LocalAppData\Temp.
-- Seznam automaticky spouštěných programů; úpravy přes Windows.
-- Herní režim, grafická nastavení, historie spolehlivosti,
-  Správce zařízení a úložiště otevře v oficiálním rozhraní Windows.
-
-FPS — BEZ SAMOSTATNÉ INSTALACE
-
-1. Spusťte již sestavené portable FailControl.exe.
-2. Vložený měřič se automaticky ověří a připraví; nic se dodatečně
-   nestahuje z internetu. Na první spuštění je měření FPS zapnuté.
-3. Zapněte hru. FailControl automaticky vybere proces v popředí.
-   Lze připnout konkrétní proces podle jména/PID.
-4. V Hraní a FPS můžete zapnout plovoucí overlay nebo znovu
-   ověřit vestavěný měřič. V Nastavení lze měření vypnout.
-
-FPS vychází ze skutečných intervalů PresentMon, čte dominantní
-swap chain cílového procesu a zobrazuje průměr z 3s vzorku.
-Nejde o Hz obrazovky. Hodnota se může lišit od ukazatele přímo ve hře,
-například kvůli frame generation, měřené vrstvě nebo délce vzorku.
-P95 a 1% low vycházejí ze snímkových intervalů; 1% low se neukazuje
-při méně než 100 vzorcích. Bez dat se neukazuje vymyšlené FPS.
-PresentMon může vyžadovat odpovídající oprávnění ETW; pokud je
-měření nedostupné, aplikace vypíše chybu. Neobcházejte ochrany.
-Overlay nevkládá kód do her; exkluzivní fullscreen jej může skrýt.
-
-ACER NITROSENSE — VENTILÁTORY
-
-Na stránce Ventilátory jsou skutečné RPM, pokud jsou zpřístupněny,
-a případně samostatné údaje řízení (procenta nejsou RPM).
-Klikněte na Otevřít NitroSense a nastavte podporovaný režim Auto,
-Max nebo Custom přímo v NitroSense. Nabídka závisí na modelu.
-FailControl NENASTAVUJE otáčky přímo v řídicím čipu notebooku.
-Nejsou známy model vašeho Nitro notebooku ani univerzální podporované
-rozhraní pro změnu tohoto nastavení. Neinstaluje neoficiální
-firmware a neprovádí přímé EC/BIOS zápisy. Pokud NitroSense nemá
-nalezený zástupce, otevře seznam nainstalovaných aplikací Windows.
-
-NAPÁJENÍ
-
-Používá údaje GetSystemPowerStatus, dostupné WMI kapacity a systémové
-události. Aplikace nemůže změřit proud/napětí fyzického adaptéru,
-vyloučit poruchu kabelu ani určit příčinu nenabíjení. Nabíjecí limit
-výrobce může být normální; upozornění nabíjení není diagnóza.
-Při skutečných potížích s nabíjením či chlazením používejte podporu
-Acer a neprovádějte neověřené zásahy do napájecího systému.
-
-SOUKROMÍ A BEZPEČNOST
-
-Data jsou místní, průběžné vzorky se uchovávají v paměti. Ukládají
-se pouze uživatelská nastavení do %LOCALAPPDATA%\FailControl.
-Vložený PresentMon je po spuštění extrahován do místní složky aplikace; některé součásti .NET se mohou samy rozbalit do lokálního dočasného úložiště. Program nesnímá obrazovku, nepřistupuje k obsahu oken, nesleduje
-stisky kláves ani historii prohlížení a neposílá telemetrii.
-Exporty HTML/TXT vytvoří pouze na výslovnou žádost. Systémové
-záznamy mohou obsahovat soukromé údaje; před sdílením je zkontrolujte.
-Čištění vyžaduje ruční výběr a potvrzení: pouze soubory přímo
-v LocalAppData\Temp starší 7 dní, žádné složky a žádné automatické
-mazání. Změněné, skryté, systémové a zamčené soubory se přeskočí.
-
-OMEZENÍ A OVĚŘENÍ
-
-- ZIP obsahuje zdrojový projekt pro jeden portable EXE, ne již sestavený Windows EXE.
-- Zdrojový balíček byl staticky zkontrolován na Linuxu, kde není
-  Windows ani .NET SDK. Nebylo možné skutečně sestavit EXE a spustit
-  rozhraní nebo testovat senzory, FPS, NitroSense a baterii.
-- Součástí je 20 kontrol výpočtů a CSV parseru, které se spustí
-  pomocí Test.cmd nebo workflow. Zatím nebyly spuštěny.
-- Neodstraňujte systémové zabezpečení nebo omezení kvůli aplikaci.
-- Viz tests/TESTOVANI-WINDOWS.md pro kontrolu integrace.
-
-NOVINKY 2.0.0
-- Originální kompaktní dashboard FailControl: tmavé karty, živé teplotní
-  ukazatele, grafy využití a sítě, rychlé přechody a konkrétní akce.
-- Napájecí profily: aplikace načte skutečné existující plány Windows.
-  Vybereš profil a potvrdíš použití. Program změnu ověří načtením
-  aktivního profilu. Windows může změnu zakázat nebo nabídnout jen jeden
-  profil. Nastavení si pamatuje Windows, změna platí i po zavření aplikace.
-- Moje knihovna: přidávej, spouštěj a odebírej zkratky vlastních EXE.
-  Odebrání zkratky nesmaže aplikaci ani žádný soubor.
-- Procesy: až 250 skutečných dostupných procesů, vyhledávání podle názvu
-  nebo PID a připnutí vybraného procesu pro měření FPS.
-- Herní relace: spustí záznam a vlastní FPS overlay (bez zásahu do hry);
-  jeden další stisk relaci ukončí a otevře uložitelný záznam.
-  Není to automatické zvýšení FPS, nezastavuje procesy ani služby.
-- Záznam výkonu: až 900 vzorků / 30 minut, CPU/GPU/RAM, teploty, síť,
-  nové naměřené FPS vzorky. Přehled průměrů a maxim, graf a CSV export.
-  Záznam je jen v paměti, dokud jej ručně neexportuješ.
-- Nastavení: vlastní interval měření 2–10 sekund, spouštění
-  FailControl po přihlášení lze zapnout i zase vypnout.
-- Diagnostická kontrola: aktuální teploty, disky, baterie, dostupný stav
-  fyzických disků a vybrané systémové události přímo v aplikaci.
-
-DŮLEŽITÉ: Přímé ruční ovládání ventilátorů není pro všechny notebooky
-dostupné přes bezpečné veřejné rozhraní. FailControl zobrazuje otáčky,
-pokud je systém poskytuje, a otevírá NitroSense. Neprovádí přímé
-zápisy do řídicího čipu. Chybějící údaje o senzorech nebo FPS nejsou
-nahrazovány vymyšlenými hodnotami.
+OVĚŘENÍ
+Zdrojový ZIP, XML a YAML zkontrolovány. GitHub Actions spouští čisté
+testy modelů i výpočtu velikostí a sestavuje portable x64 EXE.
+Na tomto místě není k dispozici Windows/.NET SDK, proto není
+potvrzen skutečný build, vizuální výsledek, integrace s Explorerem
+ani chování na konkrétní verzi Windows. Výsledný EXE není podepsaný.
+Nevypínej bezpečnostní funkce Windows kvůli neznámému programu.

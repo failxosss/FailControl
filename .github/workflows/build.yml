@@ -1,4 +1,4 @@
-name: Build FailControl Portable
+name: Build FailDesk Portable
 on:
   workflow_dispatch:
   push:
@@ -13,23 +13,19 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Validate telemetry calculations
-        run: dotnet run --project tests/FailControl.Tests.csproj -c Release
-      - name: Stage and verify the official pinned PresentMon
-        shell: pwsh
-        run: ./scripts/Prepare-Bundle.ps1
-      - name: Publish one self-contained Windows EXE
-        run: dotnet publish src/FailControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o portable
-      - name: Validate one-file output and calculate checksum
+      - name: Run model and layout tests
+        run: dotnet run --project tests/FailDesk.Tests.csproj -c Release
+      - name: Publish one standalone EXE
+        run: dotnet publish src/FailDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o portable
+      - name: Validate artifact
         shell: pwsh
         run: |
-          if (!(Test-Path portable/FailControl.exe)) { throw "Missing EXE" }
-          $extra = @(Get-ChildItem portable -Recurse -File | Where-Object { $_.FullName -ne (Get-Item portable/FailControl.exe).FullName })
-          if ($extra.Count -ne 0) { throw ("Single file publish unexpectedly produced sidecar files: " + ($extra.Name -join ', ')) }
-          Get-FileHash portable/FailControl.exe -Algorithm SHA256 | Format-List
-      - name: Upload single portable application
-        uses: actions/upload-artifact@v4
+          if (!(Test-Path portable/FailDesk.exe)) { throw "Missing EXE" }
+          $files = @(Get-ChildItem portable -Recurse -File)
+          if ($files.Count -ne 1) { throw "Expected one-file publish, found $($files.Count) files" }
+          Get-FileHash portable/FailDesk.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
         with:
-          name: FailControl-2.0.0-Portable-x64
-          path: portable/FailControl.exe
+          name: FailDesk-1.0.0-Portable-x64
+          path: portable/FailDesk.exe
           if-no-files-found: error

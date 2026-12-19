@@ -1,9 +1,0 @@
-FailControl 2.0.0 – kontrola zdrojového balíčku
-- System.Management 10.0.2 (zachována oprava NU1605).
-- Jeden portable EXE je cílový výsledek GitHub Actions.
-- Součástí zdrojů jsou výpočtové testy CPU/baterie/FPS, parseru plánů
-  a záznamu CSV. CI je spouští před vytvořením EXE.
-- XML, YAML a integrita ZIP kontrolovány. Windows a .NET SDK nejsou
-  v tomto prostředí dostupné: Windows build, skutečné senzory,
-  kompatibilita, přesná grafika a ovládání se musí potvrdit na PC.
-- Program neobchází SmartScreen, ochrany Windows ani firmware.
