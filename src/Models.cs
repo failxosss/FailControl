@@ -1,83 +1,54 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 namespace FailDesk;
-
-public sealed class Surface
+public record Wallpaper(string Id,string Title,string Category,string Accent);
+public static class Catalog
 {
-    public string Mode { get; set; } = "Solid";
-    public string Color1 { get; set; } = "#232334";
-    public string Color2 { get; set; } = "#B59BFF";
-    public string? Asset { get; set; }
-    public string Fit { get; set; } = "Cover";
-    public void Normalize()
-    {
-        if(Mode is not ("Solid" or "Gradient" or "Animated" or "Image"))Mode="Solid";
-        Color1=SafeHex(Color1,"#232334");Color2=SafeHex(Color2,"#B59BFF");
-        if(!ValidAsset(Asset))Asset=null;
-        if(Fit is not ("Cover" or "Contain" or "Stretch"))Fit="Cover";
-    }
-    public static string SafeHex(string? value,string fallback)=>value is {Length:7}&&value[0]=='#'&&value[1..].All(Uri.IsHexDigit)?value:fallback;
-    public static bool ValidAsset(string? name)=>name is {Length:>0 and <100}&&name==Path.GetFileName(name)&&!name.Contains('/')&&!name.Contains('\\')&&name.All(c=>char.IsAsciiLetterOrDigit(c)||c=='.'||c=='-'||c=='_')&&Path.GetExtension(name).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp";
+    public static readonly Wallpaper[] All={
+        new("aurora","Aurora","Fialová · abstrakce","#A28BFF"),new("cosmos","Cosmic Halo","Vesmír · modrofialová","#998CFF"),
+        new("ocean","Deep Ocean","Abstrakce · modrá","#4BD9F3"),new("sakura","Sakura Mist","Růžová · jemná","#ED9ACA"),
+        new("grid","Neon Horizon","Retro · neon","#AD8FFF"),new("solstice","Golden Eclipse","Vesmír · zlatá","#FFBC64"),
+        new("forest","Emerald Drift","Zelená · abstrakce","#72E6BA"),new("glacier","Glacier","Ledová · modrá","#7AD9FF"),
+        new("ember","Ember","Teplá · červená","#FF8C59"),new("stars","Midnight Stars","Vesmír · noční","#C6D6FF")
+    };
+    public static bool Contains(string id)=>All.Any(w=>w.Id==id);
 }
-public sealed class DockItem
+public sealed class TaskbarStyle
 {
-    public string Name { get; set; } = "Aplikace";
-    public string Target { get; set; } = "";
-    public string? IconAsset { get; set; }
-    public Surface Background { get; set; } = new();
-    public void Normalize()
-    {
-        Name=string.IsNullOrWhiteSpace(Name)?"Aplikace":Name.Trim()[..Math.Min(Name.Trim().Length,80)];
-        Target=Target??"";
-        if(!Surface.ValidAsset(IconAsset))IconAsset=null;
-        Background??=new();Background.Normalize();
-    }
-    public override string ToString()=>Name;
-    public static bool ValidTarget(string? path)=>!string.IsNullOrWhiteSpace(path)&&Path.IsPathFullyQualified(path)&&Path.GetExtension(path).ToLowerInvariant() is ".exe" or ".lnk";
+    public string Accent {get;set;}="clear";
+    public string Color {get;set;}="#B59BFF";
+    public int Opacity {get;set;}=15;
+    public bool ShowLine {get;set;}
+    public bool AllStates {get;set;}=true;
+    public void Normalize(){if(Accent is not ("normal" or "opaque" or "clear" or "acrylic"))Accent="clear";if(!ValidHex(Color))Color="#B59BFF";Opacity=Math.Clamp(Opacity,0,100);}
+    public static bool ValidHex(string? value)=>value is {Length:7}&&value[0]=='#'&&value[1..].All(Uri.IsHexDigit);
+    public string RGBA(){Normalize();return Color.ToUpperInvariant()+((int)Math.Round(Opacity*255d/100)).ToString("X2");}
 }
-public sealed class DeskSettings
+public static class TaskbarProfile
 {
-    public Surface Panel { get; set; } = new(){Mode="Gradient",Color1="#16151F",Color2="#35304D"};
-    public List<DockItem> Apps { get; set; } = new();
-    public int IconSize { get; set; } = 54;
-    public int Gap { get; set; } = 8;
-    public int Radius { get; set; } = 18;
-    public int Opacity { get; set; } = 100;
-    public int Offset { get; set; } = 8;
-    public int AnimationFps { get; set; } = 24;
-    public bool FullWidth { get; set; }
-    public bool ShowNames { get; set; }
-    public bool StayOnTop { get; set; } = true;
-    public bool HideInFullscreen { get; set; } = true;
-    public bool Animate { get; set; } = true;
-    public string Monitor { get; set; } = "";
-    public string DockEdge { get; set; } = "Bottom";
-    public void Normalize()
+    public static readonly string[] States={"desktop_appearance","visible_window_appearance","maximized_window_appearance","start_opened_appearance","search_opened_appearance","task_view_opened_appearance","battery_saver_appearance"};
+    public static string Update(string? current,TaskbarStyle style)
     {
-        Panel??=new();Panel.Normalize();
-        Apps=(Apps??new()).Where(x=>x!=null&&ValidTargetForConfig(x.Target)).Take(36).ToList();
-        foreach(var app in Apps)app.Normalize();
-        IconSize=Math.Clamp(IconSize,36,90);Gap=Math.Clamp(Gap,3,24);Radius=Math.Clamp(Radius,0,40);
-        Opacity=Math.Clamp(Opacity,35,100);Offset=Math.Clamp(Offset,0,48);AnimationFps=Math.Clamp(AnimationFps,10,30);
-        Monitor??=""; if(DockEdge is not ("Bottom" or "Top"))DockEdge="Bottom";
+        style.Normalize();JsonObject root;
+        if(string.IsNullOrWhiteSpace(current))root=new JsonObject();
+        else root=JsonNode.Parse(current,documentOptions:new JsonDocumentOptions{AllowTrailingCommas=true,CommentHandling=JsonCommentHandling.Skip}) as JsonObject??throw new InvalidDataException("Neplatný konfigurační soubor.");
+        if(root["$schema"]==null)root["$schema"]="https://TranslucentTB.github.io/settings.schema.json";
+        foreach(string state in (style.AllStates?States:States.Take(1).ToArray())){
+            JsonObject obj;
+            if(root[state] is JsonObject existing)obj=existing;else if(root[state]==null){obj=new();root[state]=obj;}else throw new InvalidDataException("Neplatná sekce: "+state);
+            obj["accent"]=style.Accent;obj["color"]=style.RGBA();obj["show_line"]=style.ShowLine;
+            if(state!="desktop_appearance")obj["enabled"]=true;
+        }
+        return root.ToJsonString(new JsonSerializerOptions{WriteIndented=true});
     }
-    private static bool ValidTargetForConfig(string? x)=>DockItem.ValidTarget(x);
-    public DeskSettings Copy()=>JsonSerializer.Deserialize<DeskSettings>(JsonSerializer.Serialize(this))??new();
 }
-public record DockLayout(int Width,int Height,int Tile,int Gap,int Padding,int Start,int LabelSpace);
-public static class LayoutMath
+public sealed class StudioPrefs
 {
-    public static DockLayout Fit(int availableWidth,int size,int gap,int count,bool names,bool fullWidth,double scale)
-    {
-        scale=Math.Clamp(scale,.8,3);
-        int Sc(int x)=>Math.Max(1,(int)Math.Round(x*scale));
-        int pad=Sc(10);count=Math.Max(1,count);
-        int width=Math.Max(60,availableWidth);
-        int tile=Sc(size),g=Sc(gap);
-        int maxTile=(width-2*pad-(count-1)*g)/count;
-        if(maxTile<Sc(18)){g=Math.Max(1,Math.Min(g,(width-2*pad-count*Sc(18))/Math.Max(1,count-1)));maxTile=(width-2*pad-(count-1)*g)/count;}
-        tile=Math.Max(1,Math.Min(tile,maxTile));int needed=tile*count+g*(count-1)+2*pad;
-        int actual=fullWidth?width:Math.Min(width,needed);
-        int labels=names?Sc(20):0;
-        return new(actual,tile+pad*2+labels,tile,g,pad,Math.Max(0,(actual-(tile*count+g*(count-1)))/2),labels);
-    }
+    public string Selected {get;set;}="aurora";
+    public List<string> Favorites {get;set;}=new();
+    public string? LivelyExe {get;set;}
+    public string? TtbFile {get;set;}
+    public TaskbarStyle Taskbar {get;set;}=new();
+    public bool PreviewAnimation {get;set;}=true;
+    public void Normalize(){if(!Catalog.Contains(Selected))Selected="aurora";Favorites=(Favorites??new()).Where(Catalog.Contains).Distinct().ToList();Taskbar??=new();Taskbar.Normalize();}
 }

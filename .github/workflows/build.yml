@@ -1,4 +1,4 @@
-name: Build FailDesk Portable
+name: Build FailDesk Studio
 on:
   workflow_dispatch:
   push:
@@ -13,19 +13,27 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Run model and layout tests
+      - name: Validate gallery and profile models
         run: dotnet run --project tests/FailDesk.Tests.csproj -c Release
-      - name: Publish one standalone EXE
+      - name: Verify ten original videos and thumbnails
+        shell: pwsh
+        run: |
+          $videos = @(Get-ChildItem src/Wallpapers/*.mp4)
+          if ($videos.Count -ne 10) { throw "Expected ten videos" }
+          foreach ($v in $videos) {
+            if ($v.Length -lt 10000 -or !(Test-Path ("src/Wallpapers/" + $v.BaseName + ".png"))) { throw "Invalid wallpaper: $v" }
+          }
+      - name: Publish one self-contained Windows EXE
         run: dotnet publish src/FailDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o portable
-      - name: Validate artifact
+      - name: Confirm portable output
         shell: pwsh
         run: |
           if (!(Test-Path portable/FailDesk.exe)) { throw "Missing EXE" }
           $files = @(Get-ChildItem portable -Recurse -File)
-          if ($files.Count -ne 1) { throw "Expected one-file publish, found $($files.Count) files" }
+          if ($files.Count -ne 1) { throw "Expected one portable EXE" }
           Get-FileHash portable/FailDesk.exe -Algorithm SHA256
       - uses: actions/upload-artifact@v4
         with:
-          name: FailDesk-1.0.0-Portable-x64
+          name: FailDesk-2.0.0-Portable-x64
           path: portable/FailDesk.exe
           if-no-files-found: error
