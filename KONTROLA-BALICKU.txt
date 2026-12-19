@@ -12,3 +12,6 @@ PASS: Official pinned asset URL/version and SHA-256 match staged resource and ru
 PASS: No separate install/download prompt for end users; bundled executable path is bound and verified
 PASS: Windows CI checks the single-file output and uploads only the EXE
 PASS: Windows scripts ASCII/CRLF
+
+PASS: Přímá závislost System.Management byla aktualizována na 10.0.2, což odpovídá požadavku LibreHardwareMonitorLib 0.9.6 v cíli .NET 8.
+Celé sestavení po této opravě nebylo možné na Linuxu spustit.

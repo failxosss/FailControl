@@ -1,4 +1,4 @@
-FAILCONTROL 1.1.0 PORTABLE — WINDOWS 10 / 11 (x64)
+FAILCONTROL 1.1.1 PORTABLE — WINDOWS 10 / 11 (x64)
 ================================================
 
 FailControl je české centrum monitorování PC s tmavým přehledovým
@@ -13,6 +13,8 @@ Aplikace uvolní vložené závislosti a FPS měřič do místního
 uživatelského úložiště. Měřič je součástí programu, ne další
 ručně stahované aplikace. Integrita se kontroluje pomocí SHA-256.
 
+OPRAVA 1.1.1: System.Management 10.0.2 (řeší NU1605 při obnově balíčků).
+
 POZOR: Tento ZIP obsahuje zdrojový projekt pro vytvoření výše
 popsaného EXE, nikoli již sestavený soubor. Nelze jej vydávat
 za hotové otestované Windows vydání.
@@ -24,7 +26,7 @@ testy, během sestavení stáhne oficiální PresentMon v2.5.1 z
 repozitáře GameTechDev/PresentMon, zkontroluje SHA-256 a vloží jej
 i licenci do výsledku. Poté vytvoří samostatné EXE. Workflow
 ověřuje, že nevznikly doprovodné soubory.
-V Actions stáhněte artefakt FailControl-1.1.0-Portable-x64,
+V Actions stáhněte artefakt FailControl-1.1.1-Portable-x64,
 rozbalte jej a spusťte FailControl.exe.
 Na počítači, kde EXE používáte, žádný SDK ani měřič nestahujete.
 

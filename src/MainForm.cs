@@ -57,7 +57,7 @@ internal sealed class MainForm:Form
         AddNav(menu,"diagnostics","Diagnostika");
         AddNav(menu,"storage","Úložiště a start");
         AddNav(menu,"settings","Nastavení");
-        var ver=LabelOf("v1.1.0 • portable",9,Muted);ver.AutoSize=false;ver.Height=25;ver.Dock=DockStyle.Bottom;side.Controls.Add(ver);
+        var ver=LabelOf("v1.1.1 • portable",9,Muted);ver.AutoSize=false;ver.Height=25;ver.Dock=DockStyle.Bottom;side.Controls.Add(ver);
 
         var main=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(24,22,24,12),Margin=Padding.Empty,BackColor=Bg};
         main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
@@ -316,7 +316,7 @@ internal sealed class MainForm:Form
         using var dialog=new SaveFileDialog{Title="Uložit lokální diagnostiku",FileName="FailControl-diagnostika.txt",Filter="Text (*.txt)|*.txt",OverwritePrompt=true};
         if(dialog.ShowDialog(this)!=DialogResult.OK)return;
         try{
-            var b=new StringBuilder("FailControl 1.1.0 • "+DateTime.Now.ToString("g")+"\r\n");
+            var b=new StringBuilder("FailControl 1.1.1 • "+DateTime.Now.ToString("g")+"\r\n");
             b.AppendLine("Stav událostí: "+diagnosticNotice);
             foreach(var r in diagnostics)b.AppendLine($"{r.Time:g} | {r.Provider} | {r.Id} | {r.Level} | {r.Message}");
             File.WriteAllText(dialog.FileName,b.ToString(),Encoding.UTF8);MessageBox.Show(this,"Diagnostika byla uložena místně. Obsahuje systémové záznamy; před sdílením jej zkontrolujte.");

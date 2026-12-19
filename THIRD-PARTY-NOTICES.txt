@@ -1,4 +1,4 @@
-FailControl 1.1.0 — third party components
+FailControl 1.1.1 — third party components
 
 LibreHardwareMonitorLib 0.9.6
 Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
@@ -8,7 +8,7 @@ License text/source: https://github.com/LibreHardwareMonitor/LibreHardwareMonito
 Unmodified third-party library used via NuGet for hardware sensor readings.
 No third-party source code has been copied into this source project.
 
-System.Management 8.0.0 / System.Diagnostics.EventLog 8.0.0 / .NET 8
+System.Management 10.0.2 / System.Diagnostics.EventLog 8.0.0 / .NET 8
 Source: https://github.com/dotnet/runtime
 License and notices: https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
 Restored by the .NET SDK.
