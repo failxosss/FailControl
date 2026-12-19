@@ -20,10 +20,19 @@ internal sealed class Studio:Window
     private string page="gallery";
     private static Brush BrushOf(string s)=>(Brush)new BrushConverter().ConvertFromString(s)!;
     private static Color ColorOf(string s)=>(Color)ColorConverter.ConvertFromString(s)!;
-    private static readonly ControlTemplate ButtonTemplate=(ControlTemplate)XamlReader.Parse(
-        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='surface' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='9' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='surface' Property='Opacity' Value='.84'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='surface' Property='Opacity' Value='.65'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter TargetName='surface' Property='Opacity' Value='.38'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
-    internal Studio()
+    private static readonly ControlTemplate? ButtonTemplate=BuildButtonTemplate();
+    private static ControlTemplate? BuildButtonTemplate()
     {
+        try{return (ControlTemplate)XamlReader.Parse(
+        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type Button}'><Border x:Name='surface' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='9' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='surface' Property='Opacity' Value='.84'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='surface' Property='Opacity' Value='.65'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter TargetName='surface' Property='Opacity' Value='.38'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");}
+        catch(Exception ex){StartupDiagnostics.Log("Šablona tlačítek",ex);return null;}
+    }
+    private bool previewActive;
+    private readonly bool smokeMode;
+    internal static bool CustomTemplateReady=>ButtonTemplate!=null;
+    internal Studio(bool smoke=false)
+    {
+        smokeMode=smoke;
         Title="FailDesk Studio";Width=1350;Height=870;MinWidth=960;MinHeight=640;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Base;Foreground=Ink;FontFamily=new FontFamily("Segoe UI");
         var root=new Grid();root.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(218)});root.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});Content=root;
         var side=new DockPanel{Background=Side,LastChildFill=true,Margin=new Thickness(0)};
@@ -31,7 +40,7 @@ internal sealed class Studio:Window
         var branding=new StackPanel{Margin=new Thickness(21,27,18,24)};
         branding.Children.Add(T("FailDesk",26,true,Ink));branding.Children.Add(T("STUDIO VZHLEDU",10,true,Accent));DockPanel.SetDock(branding,Dock.Top);side.Children.Add(branding);
         var bottom=new StackPanel{Margin=new Thickness(20,12,16,19)};
-        bottom.Children.Add(T("Verze 2.0.1",11,true,Muted));bottom.Children.Add(T("Bez náhradního docku",11,false,Muted));DockPanel.SetDock(bottom,Dock.Bottom);side.Children.Add(bottom);
+        bottom.Children.Add(T("Verze 2.0.2",11,true,Muted));bottom.Children.Add(T("Bez náhradního docku",11,false,Muted));DockPanel.SetDock(bottom,Dock.Bottom);side.Children.Add(bottom);
         var menu=new StackPanel{Margin=new Thickness(12,0,12,0)};side.Children.Add(menu);
         AddNav(menu,"gallery","▧   Knihovna tapet");AddNav(menu,"taskbar","▱   Hlavní panel");AddNav(menu,"desktop","◈   Plocha Windows");AddNav(menu,"discover","↗   Další tapety");AddNav(menu,"settings","⚙   Propojení");
         var main=new Grid{Margin=new Thickness(26,17,25,11)};main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(81)});main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(35)});
@@ -45,7 +54,8 @@ internal sealed class Studio:Window
     private static Border Panel(UIElement child,Thickness? padding=null,Brush? color=null)=>new(){Child=child,Background=color??Card,BorderBrush=Stroke,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14),Padding=padding??new Thickness(17),Margin=new Thickness(0,0,0,12)};
     private Button Btn(string text,Action action,bool primary=false)
     {
-        var b=new Button{Content=text,Template=ButtonTemplate,Background=primary?Accent:Card,Foreground=primary?Base:Ink,Padding=new Thickness(14,10,14,10),BorderBrush=primary?Accent:Stroke,BorderThickness=new Thickness(1),FontSize=13,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,4,8,4),Cursor=System.Windows.Input.Cursors.Hand,HorizontalContentAlignment=HorizontalAlignment.Center,MinHeight=40};
+        var b=new Button{Content=text,Background=primary?Accent:Card,Foreground=primary?Base:Ink,Padding=new Thickness(14,10,14,10),BorderBrush=primary?Accent:Stroke,BorderThickness=new Thickness(1),FontSize=13,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,4,8,4),Cursor=System.Windows.Input.Cursors.Hand,HorizontalContentAlignment=HorizontalAlignment.Center,MinHeight=40};
+        if(ButtonTemplate!=null)b.Template=ButtonTemplate;
         b.Click+=(s,e)=>{try{action();}catch(Exception ex){Alert(ex.Message);}};return b;
     }
     private Button AsyncBtn(string text,Func<Task> action,bool primary=false)
@@ -74,15 +84,21 @@ internal sealed class Studio:Window
             default:heading.Text="Knihovna tapet";caption.Text="10 originálních animovaných scén vytvořených pro FailDesk.";Gallery(body);break;
         }
     }
-    private Image Thumb(string id)=>new(){Source=Local.Preview(id),Stretch=Stretch.UniformToFill,SnapsToDevicePixels=true};
+    private Image Thumb(string id)
+    {
+        var image=new Image{Stretch=Stretch.UniformToFill,SnapsToDevicePixels=true};
+        try{image.Source=Local.Preview(id);}
+        catch(Exception ex){StartupDiagnostics.Log("Náhled "+id,ex);SetStatus("Některé snímky tapet se nepodařilo načíst.");}
+        return image;
+    }
     private void Gallery(StackPanel body)
     {
         Wallpaper selected=Catalog.All.FirstOrDefault(x=>x.Id==prefs.Selected)??Catalog.All[0];
-        var hero=new Grid{Height=285};
+        var hero=new Grid{Height=340};
         hero.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
         hero.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(270)});
         var preview=new Grid{ClipToBounds=true,Background=BrushOf("#0B0B11")};preview.Children.Add(Thumb(selected.Id));
-        if(prefs.PreviewAnimation){
+        if(previewActive&&prefs.PreviewAnimation&&!smokeMode){
             try{
                 var media=new MediaElement{LoadedBehavior=MediaState.Manual,UnloadedBehavior=MediaState.Close,Stretch=Stretch.UniformToFill,Volume=0,Source=new Uri(Local.Video(selected.Id))};
                 video=media;media.MediaOpened+=(s,e)=>{if(ReferenceEquals(video,media))media.Play();};
@@ -97,7 +113,7 @@ internal sealed class Studio:Window
         right.Children.Add(T(selected.Category.ToUpperInvariant(),10,true,Accent));
         right.Children.Add(T(selected.Title,25,true));right.Children.Add(T("MP4  ·  960 × 540  ·  20 FPS\n6sekundová smyčka bez zvuku",12,false,Muted));
         var apply=AsyncBtn("Použít na ploše",async()=>SetStatus(await Lively.Command(prefs.LivelyExe,"setwp","--file",Local.Video(selected.Id))),true);
-        right.Children.Add(apply);right.Children.Add(Btn("Uložit MP4",()=>ExportVideo(selected)));
+        right.Children.Add(apply);right.Children.Add(Btn(previewActive?"Zastavit náhled":"Přehrát náhled",()=>{previewActive=!previewActive;if(previewActive){prefs.PreviewAnimation=true;Save();}ShowPage("gallery");}));right.Children.Add(Btn("Uložit MP4",()=>ExportVideo(selected)));
         right.Children.Add(Btn(prefs.Favorites.Contains(selected.Id)?"♥  Odebrat z oblíbených":"♡  Přidat do oblíbených",()=>{if(!prefs.Favorites.Remove(selected.Id))prefs.Favorites.Add(selected.Id);Save();ShowPage("gallery");}));
         right.Children.Add(T(Lively.Find(prefs.LivelyExe)!=null?"● Lively nalezen":"○ Animovaná plocha vyžaduje Lively",11,false,Lively.Find(prefs.LivelyExe)!=null?Mint:Muted));
         Grid.SetColumn(right,1);hero.Children.Add(right);body.Children.Add(Panel(hero,new Thickness(12)));
@@ -114,8 +130,9 @@ internal sealed class Studio:Window
                 var image=new Border{Height=116,Child=Thumb(wall.Id),CornerRadius=new CornerRadius(8),ClipToBounds=true};
                 var inner=new StackPanel();inner.Children.Add(image);
                 var title=T(wall.Title+(prefs.Favorites.Contains(wall.Id)?"  ♥":""),14,true);title.Margin=new Thickness(0,9,0,3);inner.Children.Add(title);inner.Children.Add(T(wall.Category,11,false,Muted));
-                var tile=new Button{Content=inner,Template=ButtonTemplate,Width=236,Height=181,Background=Card,BorderBrush=wall.Id==selected.Id?Accent:Stroke,BorderThickness=new Thickness(wall.Id==selected.Id?2:1),Padding=new Thickness(9),Margin=new Thickness(0,0,9,10),HorizontalContentAlignment=HorizontalAlignment.Stretch,Cursor=System.Windows.Input.Cursors.Hand};
-                tile.Click+=(s,e)=>{prefs.Selected=wall.Id;Save();ShowPage("gallery");};wrap.Children.Add(tile);
+                var tile=new Button{Content=inner,Width=236,Height=181,Background=Card,BorderBrush=wall.Id==selected.Id?Accent:Stroke,BorderThickness=new Thickness(wall.Id==selected.Id?2:1),Padding=new Thickness(9),Margin=new Thickness(0,0,9,10),HorizontalContentAlignment=HorizontalAlignment.Stretch,Cursor=System.Windows.Input.Cursors.Hand};
+                if(ButtonTemplate!=null)tile.Template=ButtonTemplate;
+                tile.Click+=(s,e)=>{try{prefs.Selected=wall.Id;Save();ShowPage("gallery");}catch(Exception ex){Alert(ex.Message);}};wrap.Children.Add(tile);
             }
             if(wrap.Children.Count==0)wrap.Children.Add(T("Žádné tapety neodpovídají výběru.",13,false,Muted));
         }
@@ -196,7 +213,7 @@ internal sealed class Studio:Window
         l.Children.Add(Row(Btn("Oficiální stažení",()=>Local.Shell("https://www.rocksdanister.com/lively/"),true),Btn("Vybrat Lively.exe",()=>{var d=new OpenFileDialog{Filter="Lively / příkazový nástroj (Lively.exe;livelycu.exe)|Lively.exe;livelycu.exe",CheckFileExists=true};if(d.ShowDialog(this)==true){if(!Lively.Valid(d.FileName))throw new InvalidDataException("Vyber oficiální Lively.exe nebo livelycu.exe.");prefs.LivelyExe=d.FileName;Save();ShowPage("settings");}}),Btn("Znovu vyhledat",()=>ShowPage("settings"))));body.Children.Add(Panel(l));
         var t=new StackPanel();t.Children.Add(T("TranslucentTB",21,true));t.Children.Add(T("Upravuje skutečný hlavní panel. Po první instalaci ho spusť, poté před změnou motivu v FailDesk ukonči ručně z oznamovací oblasti.",13,false,Muted));t.Children.Add(T(Translucent.Find(prefs.TtbFile)??"Konfigurační soubor nenalezen.",12,false,Translucent.Find(prefs.TtbFile)!=null?Mint:Muted));
         t.Children.Add(Row(Btn("Oficiální stažení",()=>Local.Shell("https://translucenttb.github.io/"),true),Btn("Vybrat settings.json",()=>{var d=new OpenFileDialog{Filter="Nastavení TranslucentTB (settings.json)|settings.json",CheckFileExists=true};if(d.ShowDialog(this)==true){if(!Translucent.Valid(d.FileName))throw new InvalidDataException("Vyber settings.json z oficiální složky TranslucentTB (Store, nebo vedle TranslucentTB.exe).");prefs.TtbFile=d.FileName;Save();ShowPage("settings");}}),Btn("Otevřít editor panelu",()=>ShowPage("taskbar"))));body.Children.Add(Panel(t));
-        var p=new StackPanel();p.Children.Add(T("Studio",19,true));var cb=new CheckBox{Foreground=Ink,IsChecked=prefs.PreviewAnimation,Content="Přehrávat animovaný náhled vybrané tapety v galerii",Margin=new Thickness(0,4,0,7)};cb.Checked+=(s,e)=>{prefs.PreviewAnimation=true;Save();};cb.Unchecked+=(s,e)=>{prefs.PreviewAnimation=false;Save();};p.Children.Add(cb);
+        var p=new StackPanel();p.Children.Add(T("Studio",19,true));var cb=new CheckBox{Foreground=Ink,IsChecked=prefs.PreviewAnimation,Content="Povolit ruční přehrání animovaného náhledu",Margin=new Thickness(0,4,0,7)};cb.Checked+=(s,e)=>{prefs.PreviewAnimation=true;Save();};cb.Unchecked+=(s,e)=>{prefs.PreviewAnimation=false;previewActive=false;Save();};p.Children.Add(cb);
         p.Children.Add(T("Bez vlastního docku, bez sledování, bez automatického stahování. Integrace s Lively a TranslucentTB jsou volitelné a instalují se samostatně.",12,false,Muted));body.Children.Add(Panel(p));
     }
 }

@@ -21,7 +21,7 @@ ani používání již vytvořených médií.
 JAK ZÍSKAT EXE
 Nahraj celý ZIP rozbalený do repozitáře GitHub včetně .github.
 V Actions spusť Build FailDesk Studio. Po úspěchu stáhni artefakt
-FailDesk-2.0.1-Portable-x64, rozbal a spusť FailDesk.exe.
+FailDesk-2.0.2-Portable-x64, rozbal a spusť FailDesk.exe.
 Sestavení obsahuje .NET runtime. Na cílovém PC není potřeba SDK.
 ZIP je zdrojový projekt, nikoli již sestavený soubor EXE.
 Lokální vývojář na Windows s .NET 8 SDK může použít Build.cmd.
@@ -82,3 +82,14 @@ Samotné sestavení a vykreslení WPF ani integraci s nainstalovanými
 programy je nutné potvrdit na Windows. EXE není digitálně podepsané.
 
 OPRAVA 2.0.1: explicitní using System.IO v Models.cs pro WPF build (CS0246).
+
+OPRAVA 2.0.2 — START APLIKACE
+- Doplněna platná deklarace xmlns:x do vlastní šablony tlačítek.
+- Pokud se šablona neotevře, běžný start použije standardní tlačítka.
+- Při selhání startu se zobrazí chyba a místní diagnostický soubor
+  %LOCALAPPDATA%\FailDeskStudio\FailDesk-startup.log.
+- Náhled videa se přehrává až po stisku Přehrát náhled. Studio se
+  otevírá nejprve se statickými náhledy, aby nebylo závislé na kodeku.
+- GitHub Actions před zveřejněním artefaktu spustí skutečný EXE
+  s --smoke-test: načtení WPF šablony, vložených médií a vytvoření
+  rozhraní bez přehrávání videa, instalace nebo změny plochy.
