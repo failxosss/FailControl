@@ -1,0 +1,35 @@
+name: Build FailControl Portable
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Validate telemetry calculations
+        run: dotnet run --project tests/FailControl.Tests.csproj -c Release
+      - name: Stage and verify the official pinned PresentMon
+        shell: pwsh
+        run: ./scripts/Prepare-Bundle.ps1
+      - name: Publish one self-contained Windows EXE
+        run: dotnet publish src/FailControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o portable
+      - name: Validate one-file output and calculate checksum
+        shell: pwsh
+        run: |
+          if (!(Test-Path portable/FailControl.exe)) { throw "Missing EXE" }
+          $extra = @(Get-ChildItem portable -Recurse -File | Where-Object { $_.FullName -ne (Get-Item portable/FailControl.exe).FullName })
+          if ($extra.Count -ne 0) { throw ("Single file publish unexpectedly produced sidecar files: " + ($extra.Name -join ', ')) }
+          Get-FileHash portable/FailControl.exe -Algorithm SHA256 | Format-List
+      - name: Upload single portable application
+        uses: actions/upload-artifact@v4
+        with:
+          name: FailControl-1.1.0-Portable-x64
+          path: portable/FailControl.exe
+          if-no-files-found: error

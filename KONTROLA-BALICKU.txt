@@ -1,0 +1,14 @@
+Statická kontrola portable zdrojů v Linuxu. Nebyla provedena skutečná kompilace, download binárky ani test běhu na Windows.
+
+PASS: C# delimiter balance: tests/Program.cs
+PASS: C# delimiter balance: src/Bundle.cs
+PASS: C# delimiter balance: src/Program.cs
+PASS: C# delimiter balance: src/Telemetry.cs
+PASS: C# delimiter balance: src/Models.cs
+PASS: C# delimiter balance: src/MainForm.cs
+PASS: C# delimiter balance: src/Integrations.cs
+PASS: Project configured for self-contained, single-file win-x64 deployment
+PASS: Official pinned asset URL/version and SHA-256 match staged resource and runtime check
+PASS: No separate install/download prompt for end users; bundled executable path is bound and verified
+PASS: Windows CI checks the single-file output and uploads only the EXE
+PASS: Windows scripts ASCII/CRLF
