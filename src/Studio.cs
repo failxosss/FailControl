@@ -31,7 +31,7 @@ internal sealed class Studio:Window
         var branding=new StackPanel{Margin=new Thickness(21,27,18,24)};
         branding.Children.Add(T("FailDesk",26,true,Ink));branding.Children.Add(T("STUDIO VZHLEDU",10,true,Accent));DockPanel.SetDock(branding,Dock.Top);side.Children.Add(branding);
         var bottom=new StackPanel{Margin=new Thickness(20,12,16,19)};
-        bottom.Children.Add(T("Verze 2.0",11,true,Muted));bottom.Children.Add(T("Bez náhradního docku",11,false,Muted));DockPanel.SetDock(bottom,Dock.Bottom);side.Children.Add(bottom);
+        bottom.Children.Add(T("Verze 2.0.1",11,true,Muted));bottom.Children.Add(T("Bez náhradního docku",11,false,Muted));DockPanel.SetDock(bottom,Dock.Bottom);side.Children.Add(bottom);
         var menu=new StackPanel{Margin=new Thickness(12,0,12,0)};side.Children.Add(menu);
         AddNav(menu,"gallery","▧   Knihovna tapet");AddNav(menu,"taskbar","▱   Hlavní panel");AddNav(menu,"desktop","◈   Plocha Windows");AddNav(menu,"discover","↗   Další tapety");AddNav(menu,"settings","⚙   Propojení");
         var main=new Grid{Margin=new Thickness(26,17,25,11)};main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(81)});main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});main.RowDefinitions.Add(new RowDefinition{Height=new GridLength(35)});

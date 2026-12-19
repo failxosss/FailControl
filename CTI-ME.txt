@@ -21,7 +21,7 @@ ani používání již vytvořených médií.
 JAK ZÍSKAT EXE
 Nahraj celý ZIP rozbalený do repozitáře GitHub včetně .github.
 V Actions spusť Build FailDesk Studio. Po úspěchu stáhni artefakt
-FailDesk-2.0.0-Portable-x64, rozbal a spusť FailDesk.exe.
+FailDesk-2.0.1-Portable-x64, rozbal a spusť FailDesk.exe.
 Sestavení obsahuje .NET runtime. Na cílovém PC není potřeba SDK.
 ZIP je zdrojový projekt, nikoli již sestavený soubor EXE.
 Lokální vývojář na Windows s .NET 8 SDK může použít Build.cmd.
@@ -80,3 +80,5 @@ byly kontrolovány. GitHub Actions obsahuje testy modelů, konfigurace
 a přítomnosti médií. V prostředí tvorby není Windows ani .NET SDK.
 Samotné sestavení a vykreslení WPF ani integraci s nainstalovanými
 programy je nutné potvrdit na Windows. EXE není digitálně podepsané.
+
+OPRAVA 2.0.1: explicitní using System.IO v Models.cs pro WPF build (CS0246).
