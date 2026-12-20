@@ -1,21 +1,19 @@
 using FailDesk;
-using System.Text.Json.Nodes;
-int n=0;
-void Check(bool ok,string name){if(!ok)throw new Exception("FAIL: "+name);Console.WriteLine("PASS "+name);n++;}
-Check(Catalog.All.Length==10&&Catalog.All.Select(x=>x.Id).Distinct().Count()==10,"10 unique wallpapers");
-Check(TaskbarStyle.ValidHex("#B59BFF")&&!TaskbarStyle.ValidHex("#K00000"),"hex validation");
-var s=new TaskbarStyle{Color="#B59BFF",Opacity=50,Accent="clear",AllStates=false};
-Check(s.RGBA()=="#B59BFF80","RGBA alpha");
-var original="{\"desktop_appearance\":{\"rules\":{\"process_name\":{\"example.exe\":{\"accent\":\"normal\"}}}},\"visible_window_appearance\":{\"enabled\":false},\"custom\":42}";
-var node=JsonNode.Parse(TaskbarProfile.Update(original,s))!;
-Check(node["desktop_appearance"]!["color"]!.GetValue<string>()=="#B59BFF80","desktop color");
-Check(node["desktop_appearance"]!["rules"]!=null&&node["custom"]!.GetValue<int>()==42,"existing rules preserved");
-Check(!node["visible_window_appearance"]!["enabled"]!.GetValue<bool>(),"non-selected states unchanged");
-s.AllStates=true;s.Accent="acrylic";
-node=JsonNode.Parse(TaskbarProfile.Update(original,s))!;
-Check(TaskbarProfile.States.All(x=>node[x]!["accent"]!.GetValue<string>()=="acrylic"),"all selected states updated");
-Check(node["visible_window_appearance"]!["enabled"]!.GetValue<bool>(),"visible state enabled");
-s.Opacity=-90;s.Accent="invalid";s.Color="invalid";s.Normalize();Check(s.Opacity==0&&s.Accent=="clear"&&s.Color=="#B59BFF","invalid input normalized");
-var p=new StudioPrefs{Selected="unknown",Favorites=new(){"aurora","aurora","unknown"}};p.Normalize();
-Check(p.Selected=="aurora"&&p.Favorites.SequenceEqual(new[]{"aurora"}),"library prefs");
-Console.WriteLine($"Passed {n} tests.");
+int count=0;
+void Check(bool ok,string name){if(!ok)throw new Exception("FAIL: "+name);Console.WriteLine("PASS: "+name);count++;}
+Check(Library.Collections.Length==50,"50 collections");
+Check(Library.Collections.Count(c=>c.Group=="Hry")==30,"30 selected game inspirations");
+Check(Library.Collections.Count(c=>c.Group=="Anime")==8,"8 anime-style collections");
+Check(Library.Collections.Count(c=>c.Group=="Klasické")==12,"12 classic collections");
+Check(Library.Generated.Length==1000,"1000 generated designs");
+Check(Library.Generated.Count(x=>x.Animated)==500&&Library.Generated.Count(x=>!x.Animated)==500,"500 animated and 500 static");
+Check(Library.All.Length==1010,"ten original MP4 bonus wallpapers");
+Check(Library.All.Select(x=>x.Id).Distinct().Count()==1010,"all unique IDs");
+Check(Library.Generated.Select(x=>x.Seed).Distinct().Count()==1000,"unique generation seeds");
+foreach(var c in Library.Collections){
+    var g=Library.Generated.Where(x=>x.Collection.Name==c.Name).ToArray();
+    Check(g.Length==20&&g.Count(x=>x.Animated)==10,"20 per collection, 10 live: "+c.Name);
+}
+Check(Prefs.Hex("#B59BFF")&&!Prefs.Hex("red"),"valid color validation");
+var p=new Prefs{Selected="unknown",Favorites=new(){"c00-00","c00-00","unknown"},TaskbarOpacity=120};p.Normalize();Check(p.Selected=="c00-00"&&p.Favorites.Count==1&&p.TaskbarOpacity==100,"preference normalization");
+Console.WriteLine($"Passed {count} validation tests.");

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Validate gallery and profile models
+      - name: Validate all 1010 gallery entries
         run: dotnet run --project tests/FailDesk.Tests.csproj -c Release
       - name: Verify ten original videos and thumbnails
         shell: pwsh
@@ -41,12 +41,12 @@ jobs:
             throw "Startup test timed out"
           }
           if ($p.ExitCode -ne 0) {
-            $log = Join-Path $env:LOCALAPPDATA 'FailDeskStudio/FailDesk-startup.log'
+            $log = Join-Path $env:LOCALAPPDATA 'FailDesk3/FailDesk.log'
             if (Test-Path $log) { Get-Content $log -Tail 100 }
             throw "Startup test failed with exit code $($p.ExitCode)"
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: FailDesk-2.0.2-Portable-x64
+          name: FailDesk-3.0.0-Portable-x64
           path: portable/FailDesk.exe
           if-no-files-found: error

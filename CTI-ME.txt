@@ -1,95 +1,76 @@
-FAILDESK STUDIO 2.0 — WINDOWS 10/11 x64
-======================================
+FAILDESK STUDIO 3.0 — SAMOSTATNÁ APLIKACE PRO WINDOWS x64
+=======================================================
+Bez Lively, bez TranslucentTB, bez náhradního docku.
+Před spuštěním ukonči předchozí verzi FailDesk. Pokud stará
+verze měla zapnutý autostart, vypni ho v Nastavení Windows.
 
-Tato verze už NEVYTVÁŘÍ plovoucí dock z 1.0.
-Před spuštěním ukonči starou verzi FailDesk přes její tray ikonu.
-Pokud jsi v 1.0 zapnul spouštění při přihlášení, vypni ho ve staré
-verzi nebo v Nastavení Windows > Aplikace > Po spuštění.
+KNIHOVNA
+- 50 kolekcí po 20 originálních procedurálních výtvarných scénách.
+  = 1 000 motivů: 500 statických a 500 animovaných.
+- 30 kolekcí inspirovaných vybranými známými hrami, 8 vlastních
+  anime-inspirovaných kolekcí a 12 klasických kolekcí. Jména her
+  jsou pouze popisná reference k tématu. Nejde o licencovaný ani
+  oficiální artwork, screenshoty, postavy, loga nebo herní mapy.
+- Navíc 10 původních MP4 z FailDesk 2.0 (960 x 540, 20 FPS, 6 s).
+- 1 010 položek celkem; 1 000 motivů vytváří aplikace za běhu
+  deterministicky vektorovým vykreslovačem. Nejde o tisíc
+  stažených souborů z internetu ani tisíc samostatných videí.
+  Každá položka má odlišné semínko, kompozici a ladění.
+- Kategorie, výběr konkrétní kolekce, hledání, filtrovaní
+  statických/animovaných a oblíbené. Stránkování po 20 položkách.
+- Výběr → Použít na ploše. Prohlédnout animaci lze tlačítkem
+  Přehrát náhled. Export vlastního generovaného motivu je PNG
+  1920 × 1080; export původních 10 videí je MP4.
+- V sekci Moje plocha lze použít i vlastní PNG/JPG/BMP, MP4/WMV.
+  Přehrávání videa závisí na kodecích dostupných ve Windows.
+- Další tapety: odkazy Pexels, Pixabay a Unsplash. Stahuj jen
+  obrázek nebo video, respektuj licenci autora.
 
-VZHLED
-Studio má originální tmavý WPF design, velký animovaný náhled,
-karty 10 vlastních tapet, vyhledávání, oblíbené, editor hlavního
-panelu, ovládání plochy, vlastní video a sekci s dalšími tapetami.
-Všech deset originálních MP4 (960x540, 20 FPS, 6 s, bez zvuku)
-a jejich PNG náhledy jsou uvnitř výsledného EXE. Lze je exportovat.
-Náhled videa se přehrává pomocí Windows MediaElement, dostupnost
-záleží na kodecích. Pokud přehrávání selže, zobrazí se statický
-snímek. Originální soubory vytvořil procedurální generátor
-make_wallpapers.py. Python/ffmpeg nejsou potřeba pro sestavení
-ani používání již vytvořených médií.
+ŽIVÁ TAPETA BEZ DALŠÍHO SOFTWARU
+FailDesk vytváří vlastní WPF dětské okno na rozpoznané vrstvě
+za ikonami Windows. K nalezení vrstvy používá nezdokumentovanou
+kompatibilní techniku desktopového shellu a zprávu Progman,
+nikoli injekci do Exploreru, přepis systému nebo zvýšená oprávnění.
+Při nekompatibilitě vrátí chybu; neotevře náhradní okno před ikonami.
+Animaci lze zastavit v Moje plocha. Při ukončení aplikace se
+její animační okno zavře; při minimalizaci animace běží dál.
+Volba pozastavit během celoobrazovkového okna je výchozí.
+Statická tapeta používá běžné rozhraní Windows a zálohu
+předchozího statického souboru; neobnovuje celé schéma vzhledu,
+slideshow ani rozdílné tapety na jednotlivých monitorech.
+Animovaný wallpaper host pokryje dostupnou oblast vrstvy
+plochy, která může sahat přes více monitorů společně.
 
-JAK ZÍSKAT EXE
-Nahraj celý ZIP rozbalený do repozitáře GitHub včetně .github.
-V Actions spusť Build FailDesk Studio. Po úspěchu stáhni artefakt
-FailDesk-2.0.2-Portable-x64, rozbal a spusť FailDesk.exe.
-Sestavení obsahuje .NET runtime. Na cílovém PC není potřeba SDK.
-ZIP je zdrojový projekt, nikoli již sestavený soubor EXE.
-Lokální vývojář na Windows s .NET 8 SDK může použít Build.cmd.
+SKUTEČNÁ DOLNÍ LIŠTA
+V kartě Dolní lišta nastav barvu nebo průhlednost. FailDesk
+zkouší dostupnou nezdokumentovanou kompoziční funkci Windows.
+Nezmění žádný klíč registru ani systémový soubor, nejdřív načte
+původní stav, po změně zkontroluje potvrzený stav a při běžném
+ukončení vrátí původní kompoziční hodnotu. Pokud Windows
+efekt nepodporuje nebo nepřijme, změnu neprovede. Novější
+Windows mohou potvrdit hodnotu, ale vizuálně lištu nezměnit.
+Individuální animovaná pozadí jednotlivých NATIVNÍCH ikon
+nelze spolehlivě ovládat; tato funkce není implementována.
+Vestavěné nastavení Windows je dostupné tlačítky v aplikaci.
 
-ŽIVÁ TAPETA SKUTEČNÉ PLOCHY
-Windows nenabízí univerzální veřejné API pro živé video tapety.
-FailDesk 2.0 komunikuje se samostatně instalovaným Lively Wallpaper
-pomocí dokumentovaných příkazů. Neinstaluje další software potají,
-nezapisuje do procesů Windows a neskrývá ikony plochy.
-Oficiální zdroj: https://www.rocksdanister.com/lively/
-Příkazy: https://github.com/lively-community/lively/wiki/Command-Line-Controls
-1. Lively nainstaluj z oficiálního zdroje a jednou spusť.
-2. V Propojení znovu vyhledej Lively; pokud není nalezen, volitelně
-   vyber oficiální Lively.exe nebo jeho livelycu.exe. Store instalace
-   nemusí umožnit přímý přístup k EXE.
-3. Vyber tapetu v knihovně a stiskni Použít na ploše. FailDesk
-   předá příkaz setwp --file s cestou k lokálnímu MP4.
-   To nepotvrzuje skutečné zobrazení; výsledek ověř na ploše.
-4. Pokud se integrace nepodaří, Uložit MP4 a ručně importuj video
-   do Lively. Tato možnost funguje bez CLI integrace.
-5. V nastavení samotného Lively lze řídit chování při hraní,
-   baterii, monitorech a další funkce. FailDesk neposuzuje FPS.
-
-HLAVNÍ PANEL WINDOWS
-FailDesk mění vzhled NATIVNÍHO panelu pomocí samostatně
-instalovaného TranslucentTB a jeho dokumentovaného settings.json.
-Oficiální zdroj: https://translucenttb.github.io/
-Dokumentace: https://translucenttb.github.io/config
-1. Nainstaluj a jednou spusť TranslucentTB. Poté ho ručně ukonči
-   přes oznamovací oblast. FailDesk jej neukončuje násilím.
-2. V Propojení najdi Store konfiguraci automaticky nebo vyber
-   settings.json umístěný vedle TranslucentTB.exe (portable).
-3. Zvol efekt, barvu, krytí a případně úpravu všech stavů.
-   Náhled je schematický, nikoli snímek skutečného panelu.
-4. Stiskni Použít na skutečné liště, potvrď a znovu spusť
-   TranslucentTB. Původní konfigurace je před prvním zápisem
-   zálohována; obnovení zálohy opět vyžaduje ukončený TranslucentTB.
-   Zachovají se jiná nastavení i existující pravidla (mohou mít
-   vlastní prioritu). Export JSON je dostupný i bez instalace.
-5. Windows samotný umožňuje systémovou akcentovou barvu, průhlednost
-   a nastavení hlavního panelu přes tlačítka v aplikaci.
-Průhledná lišta může ukazovat živou tapetu za sebou, pokud je
-za ní skutečně plocha. Vzhled závisí na verzi Windows a režimu
-TranslucentTB. Nelze bezpečně přidat vlastní GIF nebo barvu za
-KAŽDOU jednotlivou nativní připnutou ikonu. Tuto funkci neslibujeme.
-Nepoužíváme nezdokumentovanou injekci do Exploreru ani další dock.
-
-DALŠÍ TAPETY
-https://www.pexels.com/search/videos/animated%20background/
-https://pixabay.com/videos/search/animated%20background/
-Stahuj jen obrázky a videa z důvěryhodných zdrojů, dodrž licenci.
+SESTAVENÍ JEDNOHO EXE
+Nahraj celý obsah rozbaleného ZIPu na GitHub, včetně .github.
+V Actions spusť Build FailDesk Studio. Po úspěšném běhu stáhni
+artefakt FailDesk-3.0.0-Portable-x64, rozbal FailDesk.exe a spusť.
+Výstup obsahuje .NET runtime a 10 bonusových MP4. Na cílovém
+PC není potřeba SDK, Lively ani TranslucentTB. Zdrojový ZIP
+sám není již sestavený soubor EXE. Vývojáři na Windows mohou
+použít Build.cmd za pomoci .NET 8 SDK.
 
 OVĚŘENÍ
-Zdrojové soubory, XML/YAML, ZIP a všech deset video souborů
-byly kontrolovány. GitHub Actions obsahuje testy modelů, konfigurace
-a přítomnosti médií. V prostředí tvorby není Windows ani .NET SDK.
-Samotné sestavení a vykreslení WPF ani integraci s nainstalovanými
-programy je nutné potvrdit na Windows. EXE není digitálně podepsané.
-
-OPRAVA 2.0.1: explicitní using System.IO v Models.cs pro WPF build (CS0246).
-
-OPRAVA 2.0.2 — START APLIKACE
-- Doplněna platná deklarace xmlns:x do vlastní šablony tlačítek.
-- Pokud se šablona neotevře, běžný start použije standardní tlačítka.
-- Při selhání startu se zobrazí chyba a místní diagnostický soubor
-  %LOCALAPPDATA%\FailDeskStudio\FailDesk-startup.log.
-- Náhled videa se přehrává až po stisku Přehrát náhled. Studio se
-  otevírá nejprve se statickými náhledy, aby nebylo závislé na kodeku.
-- GitHub Actions před zveřejněním artefaktu spustí skutečný EXE
-  s --smoke-test: načtení WPF šablony, vložených médií a vytvoření
-  rozhraní bez přehrávání videa, instalace nebo změny plochy.
+Zkontrolována struktura, XML, YAML, 50 kolekcí, 1 000 unikátních
+ID, semínek, 10 bonusových MP4 a integrita ZIPu. GitHub Actions
+obsahuje skutečný WPF smoke test: render ukázky každé kolekce,
+kontrola médií a spuštění testovacího okna. Smoke test NEZASAHUJE
+do plochy, do lišty ani do nastavení Windows; kompatibilitu
+pokročilého ovládání Windows musí uživatel ověřit na svém PC.
+V prostředí tvorby není Windows ani .NET SDK, proto nelze
+potvrdit kompilaci ani vizuální výsledek nativní integrace.
+Při chybě aplikace zobrazuje zprávu a ukládá místní protokol
+%LOCALAPPDATA%\FailDesk3\FailDesk.log.
+Program je nepodepsaný, neobcházej bezpečnostní funkce Windows.
